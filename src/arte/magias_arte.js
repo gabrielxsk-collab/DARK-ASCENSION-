@@ -1,59 +1,63 @@
-// ===== Efeitos das magias recortados da imagem de referência (src/arte/recortar.py) =====
-// Regras só dizem "efeito X aqui"; estas funções dizem quais desenhos aparecem em cada instante.
-// O 3D e o 2D consomem a mesma lista de quadros: { arte, x, y, z, h, ... }
-const atlas = document.createElement('canvas'); atlas.width = 2048; atlas.height = 1024; let atlasPronto = false; const aoCarregarAtlas = [];
-{ const i = new Image(); i.onload = () => { atlas.getContext('2d').drawImage(i, 0, 0); atlasPronto = true; for (const f of aoCarregarAtlas) f(); }; i.src = ATLAS_SRC; }
-const ESTILO = { raio: 2, fogo: 1, gelo: 3, veneno: 4 };                       // como cada elemento se mexe (ver o shader em lote3d.js)
+// ===== Magias: ajudas de animação e desenho em blocos para ícones, prévias e aparelhos sem 3D =====
+// As regras só dizem "efeito X aqui". No 3D quem desenha é magias3d.js; aqui o mesmo efeito vira blocos em 2D.
 const chega = (k, ate = .15) => { const q = lim(k / ate); return q * (1.7 - .7 * q); };   // cresce rápido e assenta
 const some = (k, de) => lim((k - de) / (1 - de)), pulsa = (q, v, a) => 1 + Math.sin(q * v) * a, sorteado = n => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
-const luzChao = (x, y, r, cor, a = 1) => ({ brilho: 1, chao: 1, x, y, z: 3, h: r * 2, cor, a });
-const quadroRaio = (q, s) => 'raio' + (1 + Math.floor(sorteado(Math.floor(q * 18) + s) * 5));
-const EFEITOS = {
-  // --- raios ---
-  descarga: (f, k, q) => [luzChao(f.x, f.y, 60, '#2f7dff', 1 - k), { arte: f.forte ? 'raioColuna' : quadroRaio(q, f.s), x: f.x, y: f.y, h: (f.forte ? 190 : 150) * f.k, desce: chega(k, .12), dis: some(k, .55), luz: 1.5 - k * .6, vira: f.s % 2 > 1 }],
-  feixe: (f, k, q) => { const l = Math.hypot(f.x2 - f.x, f.y2 - f.y), n = Math.max(1, Math.round(l / 115)), sai = []; for (let i = 0; i < n; i++) { if (i / n > k * 6) break; const a = i / n, b = (i + 1.08) / n; sai.push({ arte: 'raioLado', de: [f.x + (f.x2 - f.x) * a, f.y + (f.y2 - f.y) * a], ate: [f.x + (f.x2 - f.x) * b, f.y + (f.y2 - f.y) * b], z: 22, h: (f.fino ? 30 : 62) * (1 - some(k, .5) * .6), dis: some(k, .45), luz: 1.6 - k * .7, vira: sorteado(Math.floor(q * 16) + i * 3 + f.s) > .5, cor: f.c }); } return sai; },
-  estrela: (f, k) => k < .3 ? [{ arte: 'raioJaula', x: f.x, y: f.y, h: f.r * 1.3 * chega(k, .2), luz: 1.2 }] : [luzChao(f.x, f.y, f.r * 1.3, '#3f8cff', 1 - k), { arte: 'raioEstrela', x: f.x, y: f.y, z: 8, h: f.r * 2.15 * chega(k - .3, .16), dis: some(k, .62), luz: 1.7 - k }],
-  coluna_raio: (f, k) => [luzChao(f.x, f.y, f.r * 1.6, '#5a7dff', 1 - k), { arte: 'raioColuna', x: f.x, y: f.y, h: f.r * 2.9, desce: chega(k, .1), dis: some(k, .6), luz: 1.7 - k * .7 }],
-  jaula: (f, k) => [{ arte: 'raioJaula', x: f.x, y: f.y, h: f.r * 3.4, dis: some(k, .6), a: .9 }],
-  // --- fogo ---
-  coluna_fogo: (f, k) => k < .3 ? [luzChao(f.x, f.y, f.r * 1.5, '#ff5a10', k * 3), { arte: 'fogoAnel', x: f.x, y: f.y, h: f.r * 1.1, sobe: chega(k, .2), a: .9 }] : [luzChao(f.x, f.y, f.r * 1.8, '#ff6a10', 1 - k), { arte: 'fogoAnel', x: f.x, y: f.y, h: f.r * 1.3, dis: some(k, .6) }, { arte: 'fogoColuna', x: f.x, y: f.y, h: f.r * 3.3, sobe: chega(k - .3, .16), dis: some(k, .72), luz: 1.35 - k * .3 }],
-  explosao_fogo: (f, k) => [luzChao(f.x, f.y, f.r * 1.7, '#ff6a10', 1 - k), { arte: 'fogoExplosao', x: f.x, y: f.y, h: f.r * 1.75 * chega(k, .16), dis: some(k, .34) * 1.2, luz: 1.6 - k }, ...(k > .22 && f.r > 45 ? [{ arte: 'fogoFumaca', x: f.x, y: f.y, h: f.r * (1.8 + k * .5), dis: some(k, .5), a: lim((k - .22) * 5) }] : [])],
-  meteoro: (f, k) => { const n = lim(k / .55); return k < .55 ? [luzChao(f.x, f.y, f.r * (.4 + n), '#ff3a10', .35 + n * .5), { arte: ['fogoMet1', 'fogoMet2', 'fogoMet3'][f.s % 3 | 0], x: f.x, y: f.y, z: (1 - n) * 330, h: f.r * 2.4, luz: 1.2 }] : EFEITOS.explosao_fogo(f, (k - .55) / .45); },
-  chuva: (f, k) => [{ arte: 'fogoTiros', x: f.x + (.5 - k) * -260, y: f.y, z: 260 - k * 190, h: 130, a: 1 - some(k, .7) }],
-  corte: (f, k) => { const d = 20 + chega(k, .7) * f.alc * .6; return [luzChao(f.x + Math.cos(f.ang) * d, f.y + Math.sin(f.ang) * d, f.r, '#ff5a10', 1 - k), { arte: 'fogoCorte', x: f.x + Math.cos(f.ang) * d, y: f.y + Math.sin(f.ang) * d, z: 18, meio: 1, h: f.r * 2 * (.6 + chega(k, .3) * .4), gira: f.ang, dis: some(k, .5), luz: 1.4 - k * .3 }]; },
-  // --- gelo ---
-  espinhos_gelo: (f, k) => [luzChao(f.x, f.y, f.r * 1.4, '#2f9dff', 1 - k), { arte: f.fim ? 'geloAnel' : 'geloCampo', x: f.x, y: f.y, h: f.r * (f.fim ? 1.9 : 1.6), sobe: chega(k, .1), dis: some(k, .7), luz: 1.5 - k * .6, vira: f.s % 2 > 1 }],
-  anel_gelo: (f, k) => [luzChao(f.x, f.y, f.r * 1.5, '#2f9dff', 1 - k), { arte: 'geloAnel', x: f.x, y: f.y, h: f.r * 1.75, sobe: chega(k, .2), dis: some(k, .5), luz: 1.6 - k * .7 }],
-  cristais: (f, k) => k < .6 ? [luzChao(f.x, f.y, f.r * 1.6, '#2f9dff', .9), { arte: 'geloCristal', x: f.x, y: f.y, h: f.r * 2.5, sobe: chega(k, .12), luz: 1.5 - k * .6 }] : EFEITOS.estilhaco(f, (k - .6) / .4),
-  estilhaco: (f, k) => [luzChao(f.x, f.y, f.r * 1.6, '#7fd0ff', 1 - k), { arte: 'geloExplosao', x: f.x, y: f.y, h: f.r * (1.9 + k * .7), dis: some(k, .25), luz: 1.7 - k * .7 }],
-  prisao: (f, k) => [luzChao(f.x, f.y, f.r * 2.4, '#2f9dff', .8 * (1 - some(k, .8))), { arte: 'geloPrisao', x: f.x, y: f.y, h: f.r * 5, sobe: chega(k, .1), dis: some(k, .86), luz: 1.4 - lim(k * 3) * .35, a: .93 }],
-  // --- veneno ---
-  explosao_veneno: (f, k) => [luzChao(f.x, f.y, f.r * 1.6, '#4fd010', 1 - k), { arte: 'venExplosao', x: f.x, y: f.y, h: f.r * 2.05 * chega(k, .16), dis: some(k, .45), luz: 1.5 - k * .7 }, ...(k > .3 ? [{ arte: 'venCaveira', x: f.x, y: f.y, z: 10 + k * 34, h: f.r * 1.3, a: (1 - k) * .9 }] : [])],
-  espinhos_veneno: (f, k) => [luzChao(f.x, f.y, f.r * 1.6, '#4fd010', 1 - k), { arte: 'venEspinhos', x: f.x, y: f.y, h: f.r * 3.4, sobe: chega(k, .12), dis: some(k, .68), luz: 1.4 - k * .5 }],
-  respingo: (f, k) => [{ arte: 'venMonte', x: f.x, y: f.y, h: f.r * 1.4 * chega(k, .2), dis: some(k, .4) }],
+// combinações iguais e quase ao mesmo tempo: só as primeiras são desenhadas, para a horda não virar um borrão (o dano vale para todas)
+const JUNTOS = { vapor: 3, combustao: 3, supercond: 4, plasma: 4, necrose: 5 };
+function efeito(arte, x, y, op = {}) { if (fx.length > 220) return; if (JUNTOS[arte]) { let n = 0; for (const f of fx) if (f.arte == arte) n++; if (n >= JUNTOS[arte]) return; } const t_ = op.t || .5; fx.push({ arte, x, y, r: 40, k: 1, s: Math.random() * 97, ...op, t: t_, tt: t_ }); }
+
+const TONS = {   // do mais escuro ao mais claro
+  fogo: ['#5a1408', '#c22a08', '#ff6a10', '#ffae2a', '#fff0a8'], gelo: ['#143a7a', '#2f7fd8', '#6fc8ff', '#c4f0ff', '#ffffff'],
+  veneno: ['#143c0a', '#2f7a10', '#5fc41c', '#a8f03a', '#eaffa0'], raio: ['#1a2a8a', '#3a6aff', '#6cb4ff', '#c4e8ff', '#ffffff'], vapor: ['#5a6474', '#8a98a8', '#b8c8d4', '#e0ecf2', '#ffffff'],
 };
-function quadrosEfeito(f, q) { return EFEITOS[f.arte](f, lim(1 - f.t / f.tt), q); }
-function efeito(arte, x, y, op = {}) { if (fx.length > 220) return; const t_ = op.t || .5; fx.push({ arte, x, y, r: 40, k: 1, s: Math.random() * 97, ...op, t: t_, tt: t_ }); }
-// áreas que ficam no chão
-function quadrosZona(z, q) {
-  const f = z.f ?? (z.f = Math.random() * 50), nasce = lim((z.idade ?? 1) * 4), fim = lim(1 - z.t * 2.2), a = q + f;
-  if (z.tipo == 'fogo') return [luzChao(z.x, z.y, z.r * 1.5, '#d8460a', .8 * (1 - fim)), { arte: 'fogoAnel', x: z.x, y: z.y, h: z.r * 1.45 * pulsa(a, 7, .04), sobe: nasce, dis: fim }];
-  if (z.tipo == 'gelo') return [luzChao(z.x, z.y, z.r * 1.25, '#2f8fdf', .7 * (1 - fim)), { arte: 'geloAnel', x: z.x, y: z.y, h: z.r * 1.25, sobe: nasce, dis: fim, a: .85 }];
-  if (z.tipo == 'eletrico') return [luzChao(z.x, z.y, z.r * 1.3, '#2f6dff', (.7 + sorteado(Math.floor(a * 14)) * .4) * (1 - fim)), { arte: 'raioAnel', x: z.x, y: z.y, h: z.r * 2.7, sobe: nasce, dis: fim, luz: 1 + sorteado(Math.floor(a * 16)) * .5 }, ...(Math.floor(a * 5) % 2 ? [{ arte: quadroRaio(a, 3), x: z.x + Math.cos(Math.floor(a * 5) * 2.4) * z.r * .7, y: z.y + Math.sin(Math.floor(a * 5) * 2.4) * z.r * .55, h: 84, a: .9 * (1 - fim), luz: 1.4 }] : [])];
-  if (z.tipo == 'poca') return [luzChao(z.x, z.y, z.r * 1.3, '#3fae10', .7 * (1 - fim)), { arte: 'venPoca', x: z.x, y: z.y, h: z.r * 1.95 * pulsa(a, 3, .025), sobe: nasce, dis: fim }];
-  if (z.tipo == 'nuvem') return [luzChao(z.x, z.y, z.r * 1.2, '#2f7a10', .6 * (1 - fim)), { arte: z.r > 40 ? 'venNuvem' : 'venMonte', x: z.x, y: z.y, z: 4 + Math.sin(a * 2) * 3, h: z.r * (z.r > 40 ? 1.9 : 1.5) * nasce * pulsa(a, 2.6, .05), dis: fim, a: .82, vira: f % 2 > 1 }];
-  if (z.tipo == 'tornado') { const s = [luzChao(z.x, z.y, z.r * 1.3, '#2f9dff', .8 * (1 - fim)), { arte: 'geloTornado', x: z.x, y: z.y, h: z.r * 2.7, sobe: nasce, dis: fim, estilo: 5, luz: 1.1 }]; for (let i = 0; i < 6; i++) { const b = a * 2.6 + i * 1.05; s.push({ arte: 'geloFloco' + (1 + i % 3), x: z.x + Math.cos(b) * z.r * 1.15, y: z.y + Math.sin(b) * z.r * .9, z: 20 + (i * 23 + a * 40) % 90, meio: 1, h: 15 + i % 3 * 5, giro: a * 2 + i, a: (1 - fim) * nasce }); } return s; }
-  if (z.tipo == 'redemoinho') return [luzChao(z.x, z.y, z.r * 1.4, '#3fae10', .8 * (1 - fim)), { arte: 'venTornado', x: z.x, y: z.y, h: z.r * 2.3, sobe: nasce, dis: fim, estilo: 5, luz: 1.15 }];
-  return null;
+const pinta2 = (() => {
+  const B = (c, x, y, w, h, f) => { c.fillStyle = f; c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  const raio = (c, x1, y1, x2, y2, l, s, ramos = 2, tons = TONS.raio) => { const d = Math.hypot(x2 - x1, y2 - y1), n = Math.max(3, Math.round(d / 9)), nx = -(y2 - y1) / d, ny = (x2 - x1) / d, p = []; for (let i = 0; i <= n; i++) { const a = i / n, v = (sorteado(s + i * 3.1) - .5) * Math.min(22, d * .3) * Math.sin(Math.PI * a); p.push([x1 + (x2 - x1) * a + nx * v, y1 + (y2 - y1) * a + ny * v]); }
+    for (const [w, f] of [[l * 2.2, tons[1]], [l * 1.2, tons[2]], [Math.max(1, l * .5), tons[4]]]) for (let i = 0; i < n; i++) { const [a, b] = p[i], [e, g_] = p[i + 1], m = Math.max(1, Math.ceil(Math.hypot(e - a, g_ - b) / Math.max(1, w * .6))); for (let j = 0; j < m; j++) B(c, a + (e - a) * j / m - w / 2, b + (g_ - b) * j / m - w / 2, w, w, f); }
+    for (let i = 0; i < ramos; i++) { const q = p[1 + Math.floor(sorteado(s + i * 7) * (n - 1))], a = Math.atan2(y2 - y1, x2 - x1) + (i % 2 ? .9 : -.9), z = d * .28; raio(c, q[0], q[1], q[0] + Math.cos(a) * z, q[1] + Math.sin(a) * z, l * .55, s + 5 + i, 0, tons); } };
+  const chama = (c, x, y, r, h, q, s, tons = TONS.fogo, b = Math.max(2, r * .16)) => { for (let j = 0; j < h; j += b) { const k = j / h, w = r * (1 - k) * (.75 + .35 * Math.sin(j * .35 + s)) * (k < .12 ? .8 : 1), o = Math.sin(q * 9 + j * .16 + s) * r * .22 * k; for (let i = -w; i < w; i += b) { const d = Math.abs(i) / (w || 1), v = 1 - d * .75 - k * .75 + (sorteado(Math.floor(q * 12) + i * 3.7 + j * 1.3) - .5) * .35; if (v > .02) B(c, x + i + o, y - j - b, b, b, tons[lim(Math.floor(v * 5.4), 0, 4)]); } } };
+  const espinho = (c, x, y, w, h, incl, tons = TONS.gelo) => { for (let j = 0; j < h; j++) { const k = j / h, l = w * (k < .15 ? .7 + k * 2 : 1.12 - k * 1.12), o = incl * j; B(c, x + o - l / 2, y - j, l * .42, 1, tons[k > .55 ? 4 : 3]); B(c, x + o - l * .08, y - j, l * .32, 1, tons[2]); B(c, x + o + l * .24, y - j, l * .26, 1, tons[1]); } };
+  const nuvem = (c, x, y, r, q, s, tons = TONS.veneno, a = 1) => { const b = Math.max(2, r * .11), g_ = c.globalAlpha; c.globalAlpha = g_ * a; for (let j = -r; j < r; j += b) for (let i = -r; i < r; i += b) { const n = Math.sin(i / r * 5 + q * 1.4 + s) * .16 + Math.cos(j / r * 6 - q + s) * .16 + Math.sin((i + j) / r * 9 + s) * .1, v = 1 - Math.hypot(i / r, j / r / .8) + n; if (v > .16) B(c, x + i, y + j * .8, b, b * .85, tons[lim(Math.floor((v * .8 - j / r * .35) * 4), 0, 4)]); } c.globalAlpha = g_; };
+  const anel_ = (c, x, y, r, w, f) => { const n = Math.max(12, r * 1.4); for (let i = 0; i < n; i++) { const a = i / n * TAU; B(c, x + Math.cos(a) * r - w / 2, y + Math.sin(a) * r * .6 - w / 2, w, w, f); } };
+  const lascas = (c, x, y, r, k, n, s, tons, b = 3) => { for (let i = 0; i < n; i++) { const a = sorteado(s + i) * TAU, d = r * chega(k, .8) * (.4 + sorteado(s + i * 3) * .8), z = Math.sin(Math.PI * k) * r * (.3 + sorteado(s + i * 5) * .6); B(c, x + Math.cos(a) * d, y + Math.sin(a) * d * .6 - z, b * (1.3 - k), b * (1.3 - k), tons[1 + i % 4]); } };
+  const poca = (c, x, y, r, q, tons = TONS.veneno) => { for (let j = -r * .6; j < r * .6; j += 2) { const w = Math.sqrt(Math.max(0, 1 - (j / r / .6) ** 2)) * r * (.94 + Math.sin(j * .4 + q) * .06); B(c, x - w, y + j, w * 2, 2, tons[Math.sin(j * .7 - q * 4) > .3 ? 2 : 1]); } for (let i = 0; i < 6; i++) { const k = (q * .7 + i * .37) % 1, a = i * 2.4, b = 2 + k * r * .13; B(c, x + Math.cos(a) * r * .55 - b / 2, y + Math.sin(a) * r * .3 - b / 2 - k * 3, b, b, tons[3 + (k > .7)]); } };
+  return { B, raio, chama, espinho, nuvem, anel: anel_, lascas, poca };
+})();
+// cada desenho recebe o quadro, o efeito, quanto dele já passou (0 a 1) e o relógio
+const EFEITOS2D = {
+  descarga: (c, f, k, q) => { pinta2.raio(c, f.x + 12, f.y - 150 * f.k, f.x, f.y, 5 * (1 - k * .5), Math.floor(q * 18) + f.s); pinta2.lascas(c, f.x, f.y, 22, k, 7, f.s, TONS.raio); },
+  feixe: (c, f, k, q) => pinta2.raio(c, f.x, f.y - 14, f.x2, f.y2 - 14, (f.fino ? 3 : 6) * (1 - k * .5), Math.floor(q * 18) + f.s, 2, f.c == '#a8ff4a' ? TONS.veneno : TONS.raio),
+  estrela: (c, f, k, q) => { const r = f.r * chega(k, .4); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + f.s; pinta2.raio(c, f.x, f.y, f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * .7, 3.4 * (1 - k * .6), Math.floor(q * 18) + i * 9, 1); } pinta2.anel(c, f.x, f.y, r * .9, 3, TONS.raio[2]); },
+  coluna_raio: (c, f, k, q) => { for (let i = 0; i < 3; i++) pinta2.raio(c, f.x + (i - 1) * f.r * .4, f.y - f.r * 2.6, f.x + (i - 1) * f.r * .16, f.y, 6 * (1 - k * .6), Math.floor(q * 18) + i * 9); pinta2.anel(c, f.x, f.y, f.r * chega(k, .4), 4, TONS.raio[3]); },
+  jaula: (c, f, k, q) => { for (let i = 0; i < 3; i++) { const a = Math.floor(q * 12) + i * 2.1; pinta2.raio(c, f.x + Math.cos(a) * f.r, f.y - f.r, f.x - Math.cos(a) * f.r, f.y + f.r * .4, 2, a, 0); } },
+  coluna_fogo: (c, f, k, q) => { pinta2.anel(c, f.x, f.y, f.r * .9, 3, TONS.fogo[2]); if (k > .3) pinta2.chama(c, f.x, f.y, f.r * .8, f.r * 3 * chega(k - .3, .2) * (1 - some(k, .75)), q, f.s); },
+  explosao_fogo: (c, f, k, q) => { pinta2.nuvem(c, f.x, f.y - f.r * .3, f.r * (.4 + .6 * chega(k, .4)), q * 3, f.s, TONS.fogo, 1 - some(k, .4)); pinta2.lascas(c, f.x, f.y, f.r * 1.1, k, 12, f.s, TONS.fogo, 4); },
+  meteoro: (c, f, k, q) => { if (k < .55) { const n = 1 - k / .55, x = f.x + n * 70, y = f.y - n * 190; pinta2.chama(c, x + 4, y - 4, f.r * .45, f.r * 2, q, f.s); pinta2.B(c, x - f.r * .3, y - f.r * .5, f.r * .6, f.r * .55, '#3a1a12'); pinta2.B(c, x - f.r * .2, y - f.r * .3, f.r * .3, 3, TONS.fogo[3]); } else EFEITOS2D.explosao_fogo(c, f, (k - .55) / .45, q); },
+  corte: (c, f, k, q) => { const d = 20 + chega(k, .7) * f.alc * .6, g_ = c.globalAlpha; c.globalAlpha = g_ * (1 - some(k, .55)); for (let i = -9; i <= 9; i++) { const a = f.ang + i * .12, w = f.r * .34 * (1 - Math.abs(i) / 10); for (let j = 0; j < 4; j++) pinta2.B(c, f.x + Math.cos(a) * (d + w * j / 4 * 2), f.y + Math.sin(a) * (d + w * j / 4 * 2) * .8 - 10, 6, 6, TONS.fogo[1 + j]); } c.globalAlpha = g_; },
+  espinhos_gelo: (c, f, k) => { const u = chega(k, .12) * (1 - some(k, .75)); for (let i = 0; i < 5; i++) pinta2.espinho(c, f.x + (i - 2) * f.r * .36, f.y + (i % 2) * 4, f.r * .34, f.r * (1.5 - Math.abs(i - 2) * .35) * u, (i - 2) * .16); },
+  anel_gelo: (c, f, k) => { pinta2.anel(c, f.x, f.y, f.r * chega(k, .4), 3, TONS.gelo[3]); pinta2.lascas(c, f.x, f.y, f.r, k, 9, f.s, TONS.gelo); },
+  cristais: (c, f, k) => { if (k > .6) return EFEITOS2D.estilhaco(c, f, (k - .6) / .4); const u = chega(k, .14); for (let i = 0; i < 7; i++) pinta2.espinho(c, f.x + (i - 3) * f.r * .26, f.y + (i % 2) * 6, f.r * .34, f.r * (1.9 - Math.abs(i - 3) * .4) * u, (i - 3) * .13); },
+  estilhaco: (c, f, k) => { pinta2.anel(c, f.x, f.y, f.r * chega(k, .5), 3, TONS.gelo[3]); pinta2.lascas(c, f.x, f.y, f.r * 1.2, k, 18, f.s, TONS.gelo, 5); },
+  prisao: (c, f, k) => { const u = chega(k, .1) * (1 - some(k, .9)), g_ = c.globalAlpha; c.globalAlpha = g_ * .85; for (let i = 0; i < 5; i++) pinta2.espinho(c, f.x + (i - 2) * f.r * .55, f.y + 6 + (i % 2) * 3, f.r * .7, f.r * (3 - Math.abs(i - 2) * .6) * u, -(i - 2) * .07); c.globalAlpha = g_; },
+  explosao_veneno: (c, f, k, q) => { pinta2.nuvem(c, f.x, f.y - f.r * .25, f.r * (.4 + .6 * chega(k, .4)), q * 3, f.s, TONS.veneno, 1 - some(k, .5)); pinta2.lascas(c, f.x, f.y, f.r * 1.1, k, 12, f.s, TONS.veneno, 4); },
+  espinhos_veneno: (c, f, k) => { const u = chega(k, .12) * (1 - some(k, .7)); for (let i = 0; i < 5; i++) pinta2.espinho(c, f.x + (i - 2) * f.r * .4, f.y + (i % 2) * 4, f.r * .36, f.r * (2 - Math.abs(i - 2) * .5) * u, (i - 2) * .2, TONS.veneno); },
+  respingo: (c, f, k) => pinta2.lascas(c, f.x, f.y, f.r, k, 9, f.s, TONS.veneno),
+  combustao: (c, f, k, q) => { EFEITOS2D.explosao_veneno(c, f, k, q); EFEITOS2D.explosao_fogo(c, { ...f, r: f.r * .8 }, k, q); },
+  vapor: (c, f, k, q) => pinta2.nuvem(c, f.x, f.y - k * 20, f.r * (.5 + k * .6), q * 2, f.s, TONS.vapor, .8 * (1 - k)),
+  supercond: (c, f, k, q) => { EFEITOS2D.estilhaco(c, f, k, q); EFEITOS2D.jaula(c, f, k, q); }, plasma: (c, f, k, q) => EFEITOS2D.jaula(c, f, k, q), necrose: (c, f, k) => pinta2.lascas(c, f.x, f.y, f.r, k, 9, f.s, TONS.veneno),
+};
+function pintarZona2D(c, z, q) {
+  const f = z.f ?? (z.f = Math.random() * 50), a = lim((z.idade ?? 1) * 4) * lim(z.t * 2.2), r = z.r * (.5 + .5 * a), g_ = c.globalAlpha; c.globalAlpha = g_ * a; let ok = true;
+  if (z.tipo == 'fogo') for (let i = 0; i < 4; i++) pinta2.chama(c, z.x + Math.cos(i * 2.2 + f) * r * .5, z.y + Math.sin(i * 2.2 + f) * r * .35, r * .3, r * .9, q, f + i);
+  else if (z.tipo == 'gelo') { c.globalAlpha = g_ * a * .5; pinta2.poca(c, z.x, z.y, r, 0, TONS.gelo); c.globalAlpha = g_ * a; for (let i = 0; i < 6; i++) pinta2.espinho(c, z.x + Math.cos(i * 1.05 + f) * r * .8, z.y + Math.sin(i * 1.05 + f) * r * .5, 6, r * .35, 0); }
+  else if (z.tipo == 'eletrico') { pinta2.anel(c, z.x, z.y, r, 3, TONS.raio[2]); for (let i = 0; i < 3; i++) { const s = Math.floor(q * 12) + i * 7, b = sorteado(s) * TAU; pinta2.raio(c, z.x + Math.cos(b) * r * .8, z.y + Math.sin(b) * r * .5, z.x - Math.cos(b + 1) * r * .7, z.y - Math.sin(b + 1) * r * .45, 2.4, s, 1); } }
+  else if (z.tipo == 'poca') pinta2.poca(c, z.x, z.y, r, q);
+  else if (z.tipo == 'nuvem') for (let i = 0; i < 3; i++) pinta2.nuvem(c, z.x + Math.cos(q * .5 + i * 2.1 + f) * r * .35, z.y - 6 + Math.sin(q * .6 + i * 2.1) * r * .2, r * .72 * pulsa(q + i, 1.6, .07), q, f + i, TONS.veneno, .75);
+  else if (z.tipo == 'tornado' || z.tipo == 'redemoinho') { const T = z.tipo == 'tornado' ? TONS.gelo : TONS.veneno; for (let i = 0; i < 60; i++) { const k = (i / 60 + q * .25) % 1, b = i * 1.9 + q * 6, w = r * (.22 + k * .8); pinta2.B(c, z.x + Math.cos(b) * w, z.y - k * r * 2.1 + Math.sin(b) * w * .35, 5, 4, T[1 + i % 4]); } }
+  else ok = false; c.globalAlpha = g_; return ok;
 }
-// projéteis: o desenho gira para apontar aonde vai. 'aponta' é a direção original no recorte, em graus
-const PROJETEIS = { fogo: { arte: 'fogoBola', aponta: 218, h: 46, z: 20, cor: '#ff5a10' }, gelo: { arte: 'geloLanca', aponta: 40, h: 40, z: 20, cor: '#3f9dff' }, veneno: { arte: 'venBola', aponta: 212, h: 42, z: 20, cor: '#4fd010' }, raio: { arte: 'raioJaula', aponta: 90, h: 30, z: 20, cor: '#3f8cff' } };
-function quadrosProjetil(p) { const d = PROJETEIS[p.e], k = p.sec ? .6 : 1; return [{ brilho: 1, x: p.x, y: p.y, z: d.z, h: 62 * k, cor: d.cor, a: .55 }, { arte: d.arte, x: p.x, y: p.y, z: d.z, meio: 1, h: d.h * k, voo: Math.atan2(p.vy, p.vx), aponta: d.aponta * Math.PI / 180 }]; }
-const elementoDaArte = n => n[0] == 'r' ? 'raio' : n[0] == 'f' ? 'fogo' : n[0] == 'g' ? 'gelo' : 'veneno';
-// em 2D (aparelhos sem WebGL e prévias dos menus)
-function pintarQuadro(c, o, esc = 1) {
-  if (o.brilho || !atlasPronto) return; const p = ATLAS_POS[o.arte]; c.save(); c.globalAlpha *= lim((o.a ?? 1) * (1 - lim(o.dis || 0)));
-  if (o.de) { const [x, y] = o.de, dx = o.ate[0] - x, dy = o.ate[1] - y; c.translate(x, y); c.rotate(Math.atan2(dy, dx)); if (o.vira) c.scale(1, -1); c.drawImage(atlas, ...p, 0, -o.h / 2, Math.hypot(dx, dy), o.h); c.restore(); return; }
-  const h = o.h * esc, w = h * p[2] / p[3], v = o.sobe != null ? lim(o.sobe) : 1; c.translate(o.x, o.y - (o.z || 0) * .62); if (o.voo != null) c.rotate(o.voo + o.aponta); if (o.gira != null) c.rotate(o.gira); if (o.giro) c.rotate(o.giro); if (o.vira) c.scale(-1, 1);
-  if (v > 0) c.drawImage(atlas, p[0], p[1] + p[3] * (1 - v), p[2], p[3] * v, -w / 2, (o.meio ? -h / 2 : -h * .88) + h * (1 - v), w, h * v); c.restore();
+function pintarProjetil2D(c, p, q) {
+  const a = Math.atan2(p.vy, p.vx), e = p.sec ? .6 : 1, x = p.x, y = p.y - 14, T = TONS[p.e]; for (let i = 7; i > 0; i--) { const s = (9 - i) * e; pinta2.B(c, x - Math.cos(a) * i * 5 * e - s / 2 + Math.sin(q * 20 + i * 2) * 2, y - Math.sin(a) * i * 5 * e - s / 2 + Math.cos(q * 17 + i) * 2, s, s, T[lim(4 - (i >> 1), 0, 4)]); }
+  if (p.e == 'gelo') { c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2); pinta2.espinho(c, 0, 14 * e, 9 * e, 30 * e, 0); c.restore(); } else { pinta2.B(c, x - 7 * e, y - 7 * e, 14 * e, 14 * e, T[2]); pinta2.B(c, x - 5 * e, y - 5 * e, 9 * e, 9 * e, T[3]); pinta2.B(c, x - 3 * e, y - 3 * e, 5 * e, 5 * e, T[4]); }
 }
+const pintarEfeito2D = (c, f, q) => EFEITOS2D[f.arte] && EFEITOS2D[f.arte](c, f, lim(1 - f.t / f.tt), q);

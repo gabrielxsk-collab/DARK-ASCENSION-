@@ -1,6 +1,6 @@
 # Dark Ascension
 
-Roguelike de ação em 3D voxel e pixel art. Escolha uma magia, suba uma torre de dez andares, sobreviva às hordas e monte seu poder com cartas e relíquias. Funciona no computador e no celular.
+Roguelike de ação em 3D voxel e pixel art. O mago começa sem magia nenhuma: aprenda a primeira em um cartão, suba uma torre de dez andares, sobreviva às hordas e monte seu poder com cartas e relíquias. Funciona no computador e no celular.
 
 **Controles:** ande com WASD, setas ou o analógico na tela. As magias disparam sozinhas. Esquive com Espaço ou o botão Esquiva.
 
@@ -14,6 +14,10 @@ npm run dev
 ```
 
 `npm run build` gera a versão de produção em `dist/`. `npm run arquivo-unico` gera o jogo inteiro em um só arquivo, `Dark_Ascension.html`, que abre sem internet.
+
+## Modo de teste
+
+Abra o jogo com `?debug` no fim do endereço. Um painel libera qualquer habilidade, cria inimigos, aplica estados e dispara combinações. Nada do que acontece nele é salvo.
 
 ## Atualizar o jogo publicado
 

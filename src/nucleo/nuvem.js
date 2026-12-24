@@ -13,7 +13,7 @@ async function enviarNuvem() {
 }
 (async () => {
   try {
-    if (!window.claude || !claude.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
+    if (DEPURAR || !window.claude || !claude.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
     nuvem.doc = db.doc('data/users/' + id + '/progresso'); let feito = false;
     nuvem.doc.onSnapshot(s => { if (s.metadata && s.metadata.fromCache) return; if (s.exists) { try { nuvem.chegou = JSON.parse(s.data().save); } catch (e) {} aplicarNuvem(); } if (!feito) { feito = true; nuvem.pronta = true; aoSalvar = enviarNuvem; if (!nuvem.chegou && (!vazio(META) || RUN.dados)) enviarNuvem(); } }, e => console.warn('Progresso só neste aparelho:', e.message));
   } catch (e) { console.warn('Progresso só neste aparelho:', e.message); }

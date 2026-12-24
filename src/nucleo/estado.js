@@ -1,5 +1,6 @@
 // ===== Estado da partida e utilitários =====
 const TAU = Math.PI * 2;
+const DEPURAR = /[?&#]debug\b/.test(location.search + location.hash);   // modo de teste: ver ui/depurar.js
 const $ = i => document.getElementById(i);
 const cv = $('c'), g = cv.getContext('2d'), ov = $('ov'), box = $('box');
 let W, H, P = null, S = 430;                 // S = meia largura da sala atual
@@ -32,12 +33,13 @@ const tem = id => P.rel.includes(id);
 const grau = (esc, ramo) => P.ramos[esc][ramo];
 function curar(v) { P.hp = Math.min(P.max, P.hp + v); }
 
-function novaPartida(afinidade, ascensao = 0) {
-  P = { x: 0, y: 0, hp: 100, max: 100, lv: 1, xp: 0, need: CONFIG.nivel.base, inv: 0, intang: 0, afin: afinidade, asc: ascensao,
+// o personagem nasce sem magia nenhuma: a primeira vem do cartão de escolha (ver aprender)
+function novaPartida(ascensao = 0) {
+  P = { x: 0, y: 0, hp: 100, max: 100, lv: 1, xp: 0, need: CONFIG.nivel.base, inv: 0, intang: 0, afin: null, asc: ascensao,
     mods: [], st: { ...ZERO }, rel: [], cd: {}, cdH: {}, esperaH: 0, conta: {}, magia: {}, ramos: {}, vezes: {}, ouro: 0, trocas: 1, dif: false,
     acao: null, pulo: 0, cdPulo: 0, anda: 0, parado: 0, dir: Math.PI / 2, vx: 0, vy: 0,
     escudo: 0, preso: 0, lento: 0, silencio: 0, salto: 0, elem: null, seqElem: 0, morto: null, abates: 0, sinergias: 0, inicio: 0, guardioes: 0, chefes: 0, fragSala: 0 };
-  for (const e of ESCOLAS) { P.cd[e] = .4; P.conta[e] = 0; P.magia[e] = e == afinidade ? 1 : 0; P.ramos[e] = {}; for (const r in MAGIAS[e].ramos) P.ramos[e][r] = 0; }
+  for (const e of ESCOLAS) { P.cd[e] = .4; P.conta[e] = 0; P.magia[e] = 0; P.ramos[e] = {}; for (const r in MAGIAS[e].ramos) P.ramos[e][r] = 0; }
   P.conta.total = 0;
   for (const k in PERMANENTES) if (META.comp[k] && PERMANENTES[k].mod) P.mods.push(PERMANENTES[k].mod(META.comp[k]));
   P.ouro = (META.comp.ouro || 0) * 10; P.trocas += META.comp.troca || 0;

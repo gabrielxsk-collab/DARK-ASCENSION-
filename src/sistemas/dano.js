@@ -22,16 +22,17 @@ function ferir(o, d, e, { dot = false, cor, seco = false } = {}) {
     const chance = P.st.crit + (e == 'raio' ? (P.st.crit_raio || 0) + (grau('raio', 'sobrecarga') >= 2 ? .15 : 0) : 0);
     crit = !seco && Math.random() < chance; if (crit) d *= 1 + P.st.critDano;
     if (P.st.roubo) curar(d * P.st.roubo);
-    if (!(o.semFlash > t)) { o.fl = .08; o.semFlash = t + .3; } tocar('acerto'); // sem piscar o tempo todo com dano contínuo
+    if (!(o.semFlash > t)) { o.fl = .08; o.semFlash = t + .3; } o.dor = .22; o.golpe = e; if (!o.boss && d > o.max * CONFIG.combate.abalo.limite) o.stun = Math.max(o.stun, CONFIG.combate.abalo.tempo); tocar('acerto'); // sem piscar o tempo todo com dano contínuo
   }
-  o.hp -= d; if (o.piso && o.hp < o.piso) o.hp = o.piso;
+  if (!o.golpe || dot && o.hp - d <= 0) o.golpe = e; o.hp -= d; if (o.piso && o.hp < o.piso) o.hp = o.piso;
   // na multidão, golpes seguidos no mesmo alvo se somam em um número só
   if (en.length > 40 && !crit && o.num && o.num.t > .15 && (!dot || d >= 1)) { o.num.v += d; o.num.n = Math.max(1, Math.round(o.num.v)); }
-  else if (!dot || d >= 1) { if (contaNum.t !== t) { contaNum.t = t; contaNum.n = 0; for (const f of fx) if (f.n != null) contaNum.n++; } if (contaNum.n < CONFIG.limites.numeros) { contaNum.n++; const r = o.res[e] || 0; fx.push(o.num = { v: d, x: o.x + entre(-8, 8), y: o.y - o.r, c: cor || (crit ? '#fff3b0' : MAGIAS[e] ? MAGIAS[e].cor : '#fff'), t: crit ? .7 : .5, n: Math.max(1, Math.round(d)) + (crit ? '!' : ''), g: crit ? 1.45 : dot ? .75 : r >= .3 ? .8 : 1, num: 1 }); } }
+  else if (!dot || d >= 1) { if (contaNum.t !== t) { contaNum.t = t; contaNum.n = 0; for (const f of fx) if (f.n != null) contaNum.n++; } if (contaNum.n < CONFIG.limites.numeros) { contaNum.n++; const r = o.res[e] || 0; fx.push(o.num = { v: d, x: o.x + entre(-8, 8), y: o.y - o.r, c: cor || (crit ? '#fff3b0' : MAGIAS[e] ? MAGIAS[e].cor : '#fff'), t: crit ? .7 : .5, n: Math.max(1, Math.round(d)) + (crit ? '!' : ''), crit, g: crit ? 1.45 : dot ? .75 : r >= .3 ? .8 : 1, num: 1 }); } }
   return d;
 }
+const TOXICAS = new Set(['nuvem', 'poca', 'redemoinho']);
 const EXPLODE = { raio: 'estrela', fogo: 'explosao_fogo', gelo: 'anel_gelo', veneno: 'explosao_veneno' };
-function area(x, y, r, d, e, op = {}) { efeito(EXPLODE[e], x, y, { r, t: .5 }); for (const o of emVolta(x, y, r)) if (o != op.menos && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < r + o.r) { ferir(o, d, e, { seco: true, ...op }); if (op.cada) op.cada(o); } }
+function area(x, y, r, d, e, op = {}) { if (!op.mudo) efeito(EXPLODE[e], x, y, { r, t: .5 }); for (const o of emVolta(x, y, r)) if (o != op.menos && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < r + o.r) { recuar(o, o.x - x, o.y - y, CONFIG.combate.empurrao[e] * CONFIG.combate.empurrao.area); ferir(o, d, e, { seco: true, ...op }); if (op.cada) op.cada(o); } }
 const vizinhos = (o, r, n = 99) => emVolta(o.x, o.y, r).filter(q => q != o && q.hp > 0 && !(q.surge > 0) && dist(q, o) < r + q.r).sort((a, b) => dist(a, o) - dist(b, o)).slice(0, n);
 
 // --- estados ---
@@ -42,14 +43,15 @@ function envenenar(o, n = 1, sec = false) {
   if (grau('veneno', 'alquimia') >= 3 && o.nv >= 5 && !(o.ferve > t)) { o.ferve = t + 3; o.nv = Math.max(1, o.nv - 3); area(o.x, o.y, 72 * raioArea(), 16 * forca('veneno'), 'veneno'); }
 }
 function queimar(o) { o.st.fogo = CONFIG.status.queimadura * duracao() * (grau('fogo', 'piromancia') >= 2 ? 1.6 : 1); o.nq = Math.min(grau('fogo', 'piromancia') >= 3 ? 5 : 1, (o.nq || 0) + 1); }
+const frioPreciso = o => (CONFIG.status.congelar - (tem('inverno') ? 2 : 0)) * (o.boss ? 3 : o.elite ? 1.5 : 1);
 function esfriar(o, frio = 1) {
-  o.st.gelo = CONFIG.status.lentidao * duracao() * (grau('gelo', 'glacial') >= 1 ? 1.6 : 1); if (o.cong > 0 || o.firme > t) return;
+  o.st.gelo = CONFIG.status.lentidao * duracao() * (grau('gelo', 'glacial') >= 1 ? 1.6 : 1); if (o.cong > 0 || o.gelando > 0 || o.firme > t) return;
   o.frio = (o.frio || 0) + frio * (grau('gelo', 'glacial') >= 2 ? 1.7 : 1);
-  const precisa = (CONFIG.status.congelar - (tem('inverno') ? 2 : 0)) * (o.boss ? 3 : o.elite ? 1.5 : 1);
+  const precisa = frioPreciso(o);
   if (o.frio >= precisa || !o.boss && frio >= 1 && grau('gelo', 'glacial') >= 3 && Math.random() < .15) congelar(o);
 }
 function congelar(o, sec) {
-  o.frio = 0; o.cong = CONFIG.status.congelado * duracao() * (o.boss ? .45 : 1); o.firme = t + o.cong + (o.boss ? 5 : 2); o.prep = 0; o.dash = 0; efeito('prisao', o.x, o.y, { r: o.r, t: o.cong + .2 });
+  if (o.cong > 0 || o.gelando > 0) return; o.frio = 0; o.gelando = CONFIG.combate.congelando; o.tempoGelo = CONFIG.status.congelado * duracao() * (o.boss ? .45 : 1); o.firme = t + o.gelando + o.tempoGelo + (o.boss ? 5 : 2); o.st.gelo = Math.max(o.st.gelo || 0, o.gelando + .1);   // o corpo endurece aos poucos: ver passoReacoes
   if (!sec && grau('gelo', 'glacial') >= 4) for (const q of vizinhos(o, 95)) if (!(q.cong > 0) && !(q.firme > t)) congelar(q, true);
 }
 function cristais(o) { efeito('estilhaco', o.x, o.y, { r: 66 * raioArea(), t: .45 }); area(o.x, o.y, 80 * raioArea(), 20 * forca('gelo'), 'gelo', { menos: o }); for (let i = 0; i < 6; i++) fragmento(o, i * TAU / 6, .35); }
@@ -59,20 +61,27 @@ function descongelar(o) {
 }
 // --- sinergias ---
 function sinergia(o, par, d) {
-  o.sin = o.sin || {}; if (o.sin[par] > t || o.hp <= 0) return false; o.sin[par] = t + CONFIG.sinergia.espera;
+  o.sin = o.sin || {}; if (o.sin[par] > t || o.hp <= 0 || !par.split('+').every(aprendida)) return false;   // só com as duas magias aprendidas
+  o.sin[par] = t + CONFIG.sinergia.espera;
   const s = SINERGIAS[par]; d *= 1 + P.st.sinergia; P.sinergias++; tocar('sinergia'); const altura = fx.filter(f => f.combo && Math.hypot(f.x - o.x, f.y0 - o.y) < 60).length; if (altura < 3 && fx.filter(f => f.combo).length < CONFIG.limites.nomes) fx.push({ x: o.x, y: o.y - o.r - 22 - altura * 20, y0: o.y, combo: 1, c: s.cor, t: .9, n: s.nome, g: 1.05 }); anel(o.x, o.y, o.r + 26, s.cor, par);
-  const op = { cor: s.cor, seco: true };
-  if (par == 'gelo+raio') { ferir(o, d * .5, 'raio', op); for (const q of vizinhos(o, 170, 3)) { efeito('feixe', o.x, o.y, { x2: q.x, y2: q.y, t: .26, fino: 1, c: '#d8fbff' }); ferir(q, d * .7, 'raio', op); } }
-  if (par == 'fogo+veneno') { const n = o.nv || 1; o.nv = 0; o.st.veneno = 0; area(o.x, o.y, (60 + n * 6) * raioArea(), d * (.5 + n * .16), 'fogo', { cor: s.cor, cada: queimar }); }
-  if (par == 'gelo+veneno') ferir(o, d * forca('veneno'), 'veneno', op);
-  if (par == 'fogo+gelo') { ferir(o, d * .9, 'fogo', op); o.quebra = 5; }
-  if (par == 'raio+veneno') { let de = o; const vis = new Set([o]); for (let i = 0; i < 6; i++) { const q = emVolta(de.x, de.y, 190).filter(q => !vis.has(q) && q.nv > 0 && q.hp > 0 && dist(q, de) < 190).sort((a, b) => dist(a, de) - dist(b, de))[0]; if (!q) break; vis.add(q); efeito('feixe', de.x, de.y, { x2: q.x, y2: q.y, t: .26, fino: 1, c: '#c8ff70' }); ferir(q, d * .75, 'raio', op); de = q; } ferir(o, d * .3, 'raio', op); }
-  if (par == 'fogo+raio') ferir(o, d * .7, 'raio', op);
+  const op = { cor: s.cor, seco: true }, c = CONFIG.combate.combos[par];
+  // gelo + raio: os cristais do corpo estouram e a descarga pula para os vizinhos
+  if (par == 'gelo+raio') { efeito('supercond', o.x, o.y, { r: o.r + 30, t: .5 }); ferir(o, d * c.alvo, 'raio', op); for (const q of vizinhos(o, c.alcance, c.alvos)) { efeito('feixe', o.x, o.y, { a: o, b: q, x2: q.x, y2: q.y, t: .32, fino: 1, c: '#a8ecff' }); ferir(q, d * c.dano, 'raio', op); recuar(q, q.x - o.x, q.y - o.y, 60); } }
+  // fogo + veneno: a toxina no corpo pega fogo e explode; quanto mais doses, maior
+  if (par == 'fogo+veneno') { const n = o.nv || 1, r = (c.raio + n * c.porDose) * raioArea(); o.nv = 0; o.st.veneno = 0; efeito('combustao', o.x, o.y, { r, t: .75 }); area(o.x, o.y, r, d * (c.dano + n * c.danoDose), 'fogo', { cor: s.cor, cada: queimar, mudo: 1 }); }
+  if (par == 'gelo+veneno') { efeito('necrose', o.x, o.y, { r: o.r + 14, t: .5 }); ferir(o, d * c.dano * forca('veneno'), 'veneno', op); }
+  // fogo + gelo: o choque de temperatura solta vapor, empurra e racha a armadura
+  if (par == 'fogo+gelo') { const r = c.raio * raioArea(); efeito('vapor', o.x, o.y, { r, t: .9 }); ferir(o, d * c.alvo, 'fogo', op); o.quebra = c.quebra; for (const q of vizinhos(o, r)) { ferir(q, d * c.vapor, 'fogo', op); recuar(q, q.x - o.x, q.y - o.y, 110); } }
+  // raio + veneno: a descarga corre um a um entre os contaminados e entre quem está no mesmo campo tóxico
+  if (par == 'raio+veneno') { ferir(o, d * c.alvo, 'raio', op); const vis = new Set([o]), toxico = q => q.nv > 0 || zonas.some(z => TOXICAS.has(z.tipo) && dist(z, q) < z.r + q.r); for (const z of zonas) if (TOXICAS.has(z.tipo) && dist(z, o) < z.r + o.r) z.carga = t + .6;
+    const corre = (de, n) => { if (n >= c.alvos) return; let q = null, m = c.alcance; for (const k of emVolta(de.x, de.y, c.alcance)) if (!vis.has(k) && k.hp > 0 && !(k.surge > 0) && dist(k, de) < m && toxico(k)) { m = dist(k, de); q = k; } if (!q) return; vis.add(q); efeito('feixe', de.x, de.y, { a: de, b: q, x2: q.x, y2: q.y, t: .32, fino: 1, c: '#a8ff4a' }); ferir(q, d * c.dano, 'raio', op); q.stun = Math.max(q.stun, q.boss ? 0 : .12); agendar(c.intervalo, () => corre(q, n + 1)); }; agendar(c.intervalo, () => corre(o, 0)); }
+  if (par == 'fogo+raio') { efeito('plasma', o.x, o.y, { r: o.r + 26, t: .4 }); ferir(o, d * c.alvo, 'raio', op); }
   return true;
 }
 // --- acerto de uma magia ---
-function acerto(o, e, mult = 1, sec = false) {
-  if (o.hp <= 0 || o.surge > 0) return; const d = MAGIAS[e].dano * forca(e) * mult, gelado = o.st.gelo > 0 || o.cong > 0;
+// de: de onde veio o golpe (para onde o corpo recua); emArea: explosões empurram mais
+function acerto(o, e, mult = 1, sec = false, de = P, emArea) {
+  if (o.hp <= 0 || o.surge > 0) return; recuar(o, o.x - de.x, o.y - de.y, CONFIG.combate.empurrao[e] * (emArea ? CONFIG.combate.empurrao.area : 1)); const d = MAGIAS[e].dano * forca(e) * mult, gelado = o.st.gelo > 0 || o.cong > 0;
   if (P.elem != e) { P.elem = e; P.seqElem = Math.min(5, P.seqElem + 1); }
   if (e == 'raio') { if (gelado) sinergia(o, 'gelo+raio', d); if (o.nv > 0) sinergia(o, 'raio+veneno', d); if (o.st.fogo > 0) sinergia(o, 'fogo+raio', d); }
   if (e == 'fogo') { if (o.nv > 0) sinergia(o, 'fogo+veneno', d); if (gelado) sinergia(o, 'fogo+gelo', d); }

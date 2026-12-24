@@ -22,8 +22,6 @@ function modulosDoJogo() {
       const junta = l => l.map(f => `\n// ----- ${f}.js -----\n${f === 'arte/cena_apoio' ? 'const rig = criarRig(THREE);\n' : ''}${usar(path.join(src, f + '.js'))}`).join('\n');
       usar(lista);
       return `import * as THREE from 'three';
-import ATLAS_POS from '/src/arte/atlas.json';
-import ATLAS_SRC from '/src/arte/atlas.webp';
 window.THREE = THREE;
 ${junta(jogo)}
 titulo();

@@ -2,7 +2,7 @@
 // O modelo em voxels vira poucas faces grandes com as cores em textura; a pose de cada inimigo vai em uma textura de ossos.
 const tropa = (() => {
   if (!R3.capabilities.isWebGL2) return null;
-  const especies = new Map(), K = new THREE.Color(), MI = new THREE.Matrix4(), QI = new THREE.Quaternion(), PI = new THREE.Vector3(), EI = new THREE.Vector3(), CIMA = new THREE.Vector3(0, 1, 0);
+  const especies = new Map(), K = new THREE.Color(), MI = new THREE.Matrix4(), QI = new THREE.Quaternion(), PI = new THREE.Vector3(), EI = new THREE.Vector3(), CIMA = new THREE.Vector3(0, 1, 0), QX = new THREE.Quaternion(), EX = new THREE.Vector3();
   const DIR6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   const LARG = 256;
   function construir(M) {
@@ -31,8 +31,8 @@ const tropa = (() => {
   const OSSO = `attribute float osso;uniform highp sampler2D ossos;
 mat4 pegaOsso(){int i=int(osso+.5)*3;vec4 a=texelFetch(ossos,ivec2(i,gl_InstanceID),0),b=texelFetch(ossos,ivec2(i+1,gl_InstanceID),0),c=texelFetch(ossos,ivec2(i+2,gl_InstanceID),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}`;
   function vestir(mat, u, clarao) {
-    mat.onBeforeCompile = s => { s.uniforms.ossos = u; s.vertexShader = OSSO + (clarao ? 'attribute float claro;varying float vClaro;' : '') + '\n' + s.vertexShader.replace('#include <beginnormal_vertex>', clarao ? '#include <beginnormal_vertex>\nobjectNormal=mat3(pegaOsso())*objectNormal;' : '#include <beginnormal_vertex>').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed=(pegaOsso()*vec4(transformed,1.)).xyz;' + (clarao ? 'vClaro=claro;' : ''));
-      if (clarao) s.fragmentShader = 'varying float vClaro;\n' + s.fragmentShader.replace('#include <map_fragment>', 'vec4 cor_=texture2D(map,vUv);diffuseColor.rgb*=cor_.rgb;').replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=diffuseColor.rgb*${clarao};`).replace('#include <fog_fragment>', 'gl_FragColor.rgb=mix(mix(cor_.rgb,gl_FragColor.rgb,cor_.a),vec3(1.),vClaro);\n#include <fog_fragment>'); };
+    mat.onBeforeCompile = s => { s.uniforms.ossos = u; s.vertexShader = OSSO + (clarao ? 'attribute float claro;attribute vec4 est;varying float vClaro;varying vec4 vEst;varying vec3 vVox;' : '') + '\n' + s.vertexShader.replace('#include <beginnormal_vertex>', clarao ? '#include <beginnormal_vertex>\nobjectNormal=mat3(pegaOsso())*objectNormal;' : '#include <beginnormal_vertex>').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed=(pegaOsso()*vec4(transformed,1.)).xyz;' + (clarao ? 'vClaro=claro;vEst=est;vVox=position-normal*.5;' : ''));
+      if (clarao) s.uniforms.uT = matCristal.uniforms.T, s.fragmentShader = 'varying float vClaro;varying vec4 vEst;varying vec3 vVox;uniform float uT;\n' + CORPO + s.fragmentShader.replace('#include <map_fragment>', 'vec4 cor_=texture2D(map,vUv);vec3 luzE=pintarCorpo(cor_.rgb,vEst,vVox,uT);diffuseColor.rgb*=cor_.rgb;').replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=diffuseColor.rgb*${clarao}+luzE;`).replace('#include <fog_fragment>', 'gl_FragColor.rgb=mix(mix(cor_.rgb,gl_FragColor.rgb,cor_.a),vec3(1.),vClaro);\n#include <fog_fragment>'); };
     mat.customProgramCacheKey = () => 'tropa' + clarao; return mat;
   }
   class Especie {
@@ -42,11 +42,12 @@ mat4 pegaOsso(){int i=int(osso+.5)*3;vec4 a=texelFetch(ossos,ivec2(i,gl_Instance
     }
     crescer(cap) {
       const pose = new Float32Array(cap * this.nOssos * 12); if (this.pose) pose.set(this.pose); this.pose = pose; if (this.u.value) this.u.value.dispose(); const t_ = this.u.value = new THREE.DataTexture(pose, this.nOssos * 3, cap, THREE.RGBAFormat, THREE.FloatType); t_.magFilter = t_.minFilter = THREE.NearestFilter; t_.generateMipmaps = false;
-      const claro = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage), mat = new THREE.InstancedBufferAttribute(new Float32Array(cap * 16), 16).setUsage(THREE.DynamicDrawUsage); if (this.claro) { claro.array.set(this.claro.array); mat.array.set(this.mat.array); } this.claro = claro; this.mat = mat;
-      for (const q of this.malhas) { if (q.obj) { sc.remove(q.obj); q.obj.dispose(); q.geo.dispose(); } q.geo.setAttribute('claro', claro); const o = q.obj = new THREE.InstancedMesh(q.geo, q.mat, 0); o.instanceMatrix = mat; o.frustumCulled = false; o.customDepthMaterial = q.prof; sc.add(o); } this.cap = cap;
+      const claro = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage), mat = new THREE.InstancedBufferAttribute(new Float32Array(cap * 16), 16).setUsage(THREE.DynamicDrawUsage); if (this.claro) { claro.array.set(this.claro.array); mat.array.set(this.mat.array); } this.claro = claro; this.mat = mat; const est = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage); if (this.est) est.array.set(this.est.array); this.est = est;
+      for (const q of this.malhas) { if (q.obj) { sc.remove(q.obj); q.obj.dispose(); q.geo.dispose(); } q.geo.setAttribute('claro', claro); q.geo.setAttribute('est', est); const o = q.obj = new THREE.InstancedMesh(q.geo, q.mat, 0); o.instanceMatrix = mat; o.frustumCulled = false; o.customDepthMaterial = q.prof; sc.add(o); } this.cap = cap;
     }
-    por(pose, x, y, z, giro, sx, sy, sz, claro) { if (this.n >= this.cap) this.crescer(this.cap * 2); const i = this.n++; this.pose.set(pose, i * this.nOssos * 12); this.claro.array[i] = claro; MI.compose(PI.set(x, y, z), QI.setFromAxisAngle(CIMA, giro), EI.set(sx, sy, sz)).toArray(this.mat.array, i * 16); }
-    terminar(sombra_) { const n = this.n; for (const q of this.malhas) { q.obj.count = n; q.obj.visible = n > 0; q.obj.castShadow = sombra_; } if (n) { this.u.value.needsUpdate = true; this.claro.updateRange.count = n; this.claro.needsUpdate = true; this.mat.updateRange.count = n * 16; this.mat.needsUpdate = true; } this.n = 0; }
+    // est: [gelo, veneno, fogo, raio] de 0 a 1; ix, iz: inclinação do corpo para esse lado, em radianos
+    por(pose, x, y, z, giro, sx, sy, sz, claro, est, ix = 0, iz = 0) { if (this.n >= this.cap) this.crescer(this.cap * 2); const i = this.n++; this.pose.set(pose, i * this.nOssos * 12); this.claro.array[i] = claro; for (let j = 0; j < 4; j++) this.est.array[i * 4 + j] = est ? est[j] : 0; QI.setFromAxisAngle(CIMA, giro); const inc = Math.hypot(ix, iz); if (inc > .01) QI.premultiply(QX.setFromAxisAngle(EX.set(iz / inc, 0, -ix / inc), inc)); MI.compose(PI.set(x, y, z), QI, EI.set(sx, sy, sz)).toArray(this.mat.array, i * 16); }
+    terminar(sombra_) { const n = this.n; for (const q of this.malhas) { q.obj.count = n; q.obj.visible = n > 0; q.obj.castShadow = sombra_; } if (n) { this.u.value.needsUpdate = true; this.claro.updateRange.count = n; this.claro.needsUpdate = true; this.est.updateRange.count = n * 4; this.est.needsUpdate = true; this.mat.updateRange.count = n * 16; this.mat.needsUpdate = true; } this.n = 0; }
   }
   const pega = id => especies.get(id) || (especies.set(id, new Especie(id)), especies.get(id));
   // boneco: só as juntas, sem malhas, para animar e ler a pose

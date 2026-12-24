@@ -1,7 +1,7 @@
 // ===== Indicadores da arena: setas para o que está fora da tela e radar do combate =====
 let projetar = (x, y) => [W / 2 + x - P.x, H / 2 + y - P.y];   // a cena 3D troca por sua própria conta
 function seta(x, y, cor, nome, apagada) {
-  const [px, py] = projetar(x, y), e = escalaUI, emPe = H > W, comStick = document.body.classList.contains('toque') || document.body.classList.contains('comStick'), m = 34 * e, topo = (emPe ? 172 : 74) * e, base = (emPe && comStick ? 212 : 84) * e; if (px > m && px < W - m && py > topo - 30 * e && py < H - base + 20 * e) return;
+  const [px, py] = projetar(x, y), e = escalaUI, emPe = H > W, comStick = document.body.classList.contains('toque') || document.body.classList.contains('comStick'), m = 34 * e, topo = (emPe ? 188 : 74) * e, base = (emPe && comStick ? 212 : 84) * e; if (px > m && px < W - m && py > topo - 30 * e && py < H - base + 20 * e) return;
   const cx = W / 2, cy = (topo + H - base) / 2, dx = px - cx, dy = py - cy, k = Math.min((W / 2 - m) / (Math.abs(dx) || 1), ((H - base - topo) / 2) / (Math.abs(dy) || 1)), sx = cx + dx * k, sy = cy + dy * k, a = Math.atan2(dy, dx), r = (nome ? 15 : 8) * e;
   g.save(); g.translate(sx, sy); g.globalAlpha = apagada ? .5 : 1; g.fillStyle = cor; g.beginPath(); g.moveTo(Math.cos(a) * (r + 11 * e), Math.sin(a) * (r + 11 * e)); for (const l of [.62, -.62]) g.lineTo(Math.cos(a + l) * (r + 2 * e), Math.sin(a + l) * (r + 2 * e)); g.fill();
   if (nome) { g.fillStyle = '#0a0812'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.lineWidth = 2 * e; g.strokeStyle = cor; g.stroke(); const q = 1.7 * e; icone(g, nome, -5 * q, -5 * q, q); } g.restore();

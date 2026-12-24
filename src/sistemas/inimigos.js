@@ -36,7 +36,7 @@ function passoInimigos(dtQ) {
     // quem está bem fora da tela pensa em passos alternados, com o tempo dobrado
     let dt = dtQ; if (o.longe) { if (passoN + o.vez & 1) continue; dt *= 2; }
     if (o.surge > 0) { o.surge -= dt; continue; }
-    o.fl -= dt; o.stun -= dt; if (o.quebra > 0) o.quebra -= dt; if (o.tm > 0 && (o.tm -= dt) <= 0) o.nm = 0;
+    passoReacoes(o, dt); o.fl -= dt; o.stun -= dt; if (o.quebra > 0) o.quebra -= dt; if (o.tm > 0 && (o.tm -= dt) <= 0) o.nm = 0;
     for (const k in o.st) if (o.st[k] > 0) o.st[k] -= dt;
     if (!(o.st.fogo > 0)) o.nq = 0; if (!(o.st.veneno > 0)) o.nv = 0;
     // dano contínuo a cada meio segundo
@@ -50,7 +50,7 @@ function passoInimigos(dtQ) {
     if (o.boss) passoChefe(o, dt, d);
     if (o.stun <= 0) {
       let f = 1; if (!o.boss) for (const c of o.faz) if (COMPORTAMENTOS[c]) { const k = COMPORTAMENTOS[c](o, dt, d); f = k == 0 || f == 0 ? 0 : Math.abs(k) < Math.abs(f) || k < 0 ? k : f; }
-      if (!(o.dash > 0) && !(o.prep > 0 && o.boss)) { const v = o.v * f * (d > 380 ? 1 + lim((d - 380) / 260) * (o.boss ? 2 : CONFIG.surgir.pressa) : 1) * (o.boss ? 1 : TORRE.furia) * (o.st.gelo > 0 ? .55 : 1), a = (f > 0 ? rumo(o, dt) : mirar(o)) + (o.tipo == 'morcego' ? Math.sin(t * 5 + o.max) * .7 : 0); if (d > o.r + 6 || f < 0) { o.x += Math.cos(a) * v * dt; o.y += Math.sin(a) * v * dt; } }
+      if (!(o.dash > 0) && !(o.prep > 0 && o.boss)) { const v = o.v * f * (d > 380 ? 1 + lim((d - 380) / 260) * (o.boss ? 2 : CONFIG.surgir.pressa) : 1) * (o.boss ? 1 : TORRE.furia) * (o.st.gelo > 0 ? .55 : 1) * (o.gelando > 0 ? o.gelando / CONFIG.combate.congelando * .6 : 1) * (o.recuo > t ? .5 : 1), a = (f > 0 ? rumo(o, dt) : mirar(o)) + (o.tipo == 'morcego' ? Math.sin(t * 5 + o.max) * .7 : 0); if (d > o.r + 6 || f < 0) { o.x += Math.cos(a) * v * dt; o.y += Math.sin(a) * v * dt; } }
     }
     if (d < o.r + CONFIG.jogador.raio) ferirHeroi(o.dm);
   }
@@ -74,7 +74,7 @@ function morreu(o) {
   if (o.faz.includes('explode')) { const c = o.visual.includes('Lava') ? '#ff7a1f' : '#7dff3a'; marca(o.x, o.y, 68, .8, o.dm * 1.1, m => anel(m.x, m.y, m.r, c)); }
   if (o.faz.includes('divide')) for (const l of [-1, 1]) criarInimigo(BIOMAS[TORRE.b].inimigos.find(q => q[0] == 'slimeP') || ['slimeP', 1], o.x + l * 16, o.y, { filho: true, surge: .25 });
   if (!o.filho) { soltarItem('xp', o.x, o.y, o.xp); if (Math.random() < CONFIG.ouro.chance / (1 + (TORRE.n - 1) * CONFIG.ouro.menos) || o.elite) soltarItem('ouro', o.x, o.y, o.elite ? CONFIG.ouro.elite : 1 + Math.floor(Math.random() * 3)); if (Math.random() < CONFIG.itens.cura) soltarItem('vida', o.x, o.y, .12); }
-  if (o.boss) chefeMorreu(o); else if (o.elite) { P.elites = (P.elites || 0) + 1; tremor = Math.max(tremor, .3); }
+  if (o.boss) { chefeMorreu(o); impactar(.5); } else if (o.elite) { P.elites = (P.elites || 0) + 1; impactar(.3); }
 }
 // com muitos cristais no chão, os novos se somam ao mais próximo
 function soltarItem(tipo, x, y, v) { if (tipo == 'xp' && gems.length >= CONFIG.itens.juntar) { let b = null, m = 1e9; for (const q of gems) if (q.tipo == 'xp') { const d = Math.hypot(q.x - x, q.y - y); if (d < m) { m = d; b = q; } } if (b) { b.v += v; return; } } gems.push({ tipo, x: x + entre(-12, 12), y: y + entre(-12, 12), v, n: 0 }); }

@@ -1,6 +1,14 @@
+// estados no corpo, voxel por voxel: o gelo toma as cores aos poucos, o veneno mancha, o fogo carboniza e o raio pisca
+const CORPO=`vec3 pintarCorpo(inout vec3 c,vec4 e,vec3 v,float T){vec3 luz=vec3(0.);if(e.x+e.y+e.z+e.w<.01)return luz;vec3 b=floor(v+.5);float h=fract(sin(dot(b,vec3(12.9898,78.233,37.719)))*43758.5453),g=dot(c,vec3(.35,.5,.15));
+if(e.y>0.){float m=step(h*.8+.12*sin(T*2.+b.y*.6),e.y*.85);c=mix(c,vec3(.26,.62,.1)*(.45+g*1.1),m*.72);luz+=vec3(.1,.3,.02)*m*(.35+.35*sin(T*4.+h*6.));}
+if(e.z>0.){float m=step(h,e.z*.75);c=mix(c,vec3(.1,.05,.05),m*.55);luz+=vec3(1.,.36,.05)*step(.7,h)*e.z*(.45+.4*sin(T*9.+h*30.));}
+if(e.x>0.){float m=smoothstep(h*.92,h*.92+.1,e.x);vec3 k=mix(vec3(.2,.5,.92),vec3(.75,.94,1.),clamp(g*1.3+step(.8,h)*.5,0.,1.));c=mix(c,k,m*.9);luz+=vec3(.05,.16,.26)*m+vec3(.5)*step(.97,h)*m;}
+if(e.w>0.){float q=step(.5,fract(sin(floor(T*22.)+h*3.)*43.7));luz+=vec3(.35,.6,1.)*e.w*q*.8;}
+return luz;}
+`;
 // Esqueletos de animação: cada parte em voxels vira uma malha com sombreamento nos cantos
 function criarRig(THREE){
-const proprio=(M,k)=>{M.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*${k};`)};M.customProgramCacheKey=()=>'vox'+k;return M};
+const proprio=(M,k)=>{M.est=new THREE.Vector4(0,0,0,0);M.onBeforeCompile=s=>{s.uniforms.uEst={value:M.est};s.uniforms.uT=matCristal.uniforms.T;s.vertexShader='varying vec3 vVox;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvVox=position-normal*.5;');s.fragmentShader='varying vec3 vVox;uniform vec4 uEst;uniform float uT;\n'+CORPO+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec3 luzE=pintarCorpo(diffuseColor.rgb,uEst,vVox,uT);').replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*${k}+luzE;`)};M.customProgramCacheKey=()=>'vox'+k;return M};
 const novos=()=>({'':proprio(new THREE.MeshLambertMaterial({vertexColors:true}),'.34'),'~':proprio(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.86}),'.5'),'*':new THREE.MeshBasicMaterial({vertexColors:true})});
 const comuns=novos(),branco=new THREE.MeshBasicMaterial({color:'#ffffff'}),K=new THREE.Color();
 const FACES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(n=>{const i=n.findIndex(Boolean),u=[0,0,0],v=[0,0,0];u[(i+1)%3]=1;v[(i+2)%3]=1;return{n,u:n[i]>0?u:v,v:n[i]>0?v:u}});

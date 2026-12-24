@@ -6,7 +6,7 @@ const META = {}, cfg = { musica: .4, efeitos: .7, dano: true, tremor: true, qual
 let RUN = { quando: 0, dados: null };         // foto do começo do andar atual, para continuar depois
 let aoSalvar = () => {};                       // a sincronização entre aparelhos se liga aqui
 function ler(chave) { try { const d = JSON.parse(localStorage.getItem(chave)); return d && typeof d == 'object' ? d : null; } catch (e) { return null; } }
-function guardar(chave, d) { try { localStorage.setItem(chave, JSON.stringify(d)); return true; } catch (e) { return false; } }
+function guardar(chave, d) { if (DEPURAR) return true; try { localStorage.setItem(chave, JSON.stringify(d)); return true; } catch (e) { return false; } }
 // cada passo leva um save de uma versão para a seguinte; nunca apagar os antigos
 const MIGRAR = { 1: d => ({ ...d, v: 2, quando: d.quando || 0 }) };
 function lerMeta(d) {
@@ -21,10 +21,10 @@ if (!META.melhor) { const velho = ler('grimorio-recorde'); META.melhor = velho &
 const gravar = () => guardar(CHAVE_CFG, cfg);
 function salvarMeta() { const antes = ler(CHAVE_META); if (lerMeta(antes)) guardar(CHAVE_BAK, antes); META.quando = Date.now(); guardar(CHAVE_META, META); aoSalvar(); }
 // --- partida em andamento: salva sozinha no começo de cada andar ---
-function salvarRun() { const { acao, morto, ...resto } = P; RUN = { quando: Date.now(), dados: JSON.parse(JSON.stringify({ n: TORRE.n, t, P: resto })) }; guardar(CHAVE_RUN, RUN); aoSalvar(); }
+function salvarRun() { if (!magiasAtivas().length) return; /* antes da primeira magia não há partida para guardar */ const { acao, morto, ...resto } = P; RUN = { quando: Date.now(), dados: JSON.parse(JSON.stringify({ n: TORRE.n, t, P: resto })) }; guardar(CHAVE_RUN, RUN); aoSalvar(); }
 function apagarRun() { if (!RUN.dados) return; RUN = { quando: Date.now(), dados: null }; guardar(CHAVE_RUN, RUN); aoSalvar(); }
 function carregarRun() {
-  const d = JSON.parse(JSON.stringify(RUN.dados)); novaPartida(d.P.afin, d.P.asc); const base = P; P = { ...base, ...d.P, acao: null, morto: null, pulo: 0, preso: 0, lento: 0, silencio: 0, rel: d.P.rel.filter(k => RELIQUIAS[k]) };
+  const d = JSON.parse(JSON.stringify(RUN.dados)); novaPartida(d.P.asc); const base = P; P = { ...base, ...d.P, acao: null, morto: null, pulo: 0, preso: 0, lento: 0, silencio: 0, rel: d.P.rel.filter(k => RELIQUIAS[k]) };
   for (const c of ['folego', 'cansado', 'corre']) delete P[c];   // campos de versões antigas, sem uso
   for (const c of ['magia', 'ramos', 'cd', 'conta']) P[c] = { ...base[c], ...d.P[c] }; const hp = P.hp; recalcular(); P.hp = Math.max(1, Math.min(P.max, hp || P.max)); t = d.t || 0; return d.n;
 }

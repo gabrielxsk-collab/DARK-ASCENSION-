@@ -30,22 +30,31 @@ const CORES_ICONE = {
   folha: ['#4f9a4a', '#b6ff8c'], bau: ['#5a3a22', '#96643a', '#ffd23c'], interroga: ['#c79bff'], cadeado: ['#8d86a8', '#b8791c', '#2a1c08'],
 };
 function icone(c, nome, x = 0, y = 0, esc = 1, cor) { const m = ICONES[nome] || ICONES.interroga, p = CORES_ICONE[nome] || ['#fff']; m.forEach((l, j) => [...l].forEach((ch, i) => { if (ch == '.') return; c.fillStyle = cor || p['abcd'.indexOf(ch)] || p[0]; c.fillRect(x + i * esc, y + j * esc, esc, esc); })); }
+// cada habilidade tem um ícone desenhado pelo mesmo código dos efeitos, em pontos grandes
+const DESENHO_ICONE = {
+  raio_1: ['descarga', .1, { x: 24, y: 40, k: .3 }], raio_2: ['feixe', .1, { x: 3, y: 50, x2: 45, y2: 26 }], raio_3: ['estrela', .4, { x: 24, y: 25, r: 21 }], raio_4: ['eletrico', 0, { x: 24, y: 26, r: 20 }], raio_5: ['coluna_raio', .2, { x: 24, y: 42, r: 17 }],
+  fogo_1: ['tiro', 0, { x: 33, y: 29, vx: .8, vy: .6 }], fogo_2: ['coluna_fogo', .6, { x: 24, y: 43, r: 14 }], fogo_3: ['explosao_fogo', .3, { x: 24, y: 31, r: 23 }], fogo_4: ['meteoro', .5, { x: 18, y: 40, r: 26 }], fogo_5: ['corte', .3, { x: -4, y: 34, r: 34, ang: 0, alc: 24 }],
+  gelo_1: ['tiro', 0, { x: 30, y: 31, vx: .8, vy: .6 }], gelo_2: ['espinhos_gelo', .4, { x: 24, y: 42, r: 23 }], gelo_3: ['tornado', 0, { x: 24, y: 41, r: 18 }], gelo_4: ['prisao', .4, { x: 24, y: 38, r: 13 }], gelo_5: ['cristais', .4, { x: 24, y: 42, r: 20 }],
+  veneno_1: ['tiro', 0, { x: 33, y: 29, vx: .8, vy: .6 }], veneno_2: ['poca', 0, { x: 24, y: 27, r: 22 }], veneno_3: ['explosao_veneno', .3, { x: 24, y: 31, r: 23 }], veneno_4: ['espinhos_veneno', .4, { x: 24, y: 42, r: 21 }], veneno_5: ['redemoinho', 0, { x: 24, y: 41, r: 18 }] };
+const ehHabilidade = nome => !!DESENHO_ICONE[nome];
 const iconesProntos = {};
-function iconeURL(nome) { if (ATLAS_POS[nome]) { if (!atlasPronto) return iconeURL(elementoDaArte(nome)); if (!iconesProntos[nome]) { const a = document.createElement('canvas'), p = ATLAS_POS[nome], k = 96 / Math.max(p[2], p[3]); a.width = a.height = 96; a.getContext('2d').drawImage(atlas, ...p, 48 - p[2] * k / 2, 48 - p[3] * k / 2, p[2] * k, p[3] * k); iconesProntos[nome] = a.toDataURL(); } return iconesProntos[nome]; }
-  if (iconesProntos[nome]) return iconesProntos[nome]; const a = document.createElement('canvas'); a.width = a.height = 10; icone(a.getContext('2d'), nome); return iconesProntos[nome] = a.toDataURL(); }
-const img = (nome, alt = '') => `<img class="px${ATLAS_POS[nome] ? ' arte' : ''}" src="${iconeURL(nome)}" alt="${alt}">`;
-// prévia da escolha inicial: passa pelas cinco habilidades da magia, com os mesmos desenhos do jogo
+function iconeURL(nome) {
+  if (iconesProntos[nome]) return iconesProntos[nome]; const a = document.createElement('canvas'), d = DESENHO_ICONE[nome]; a.width = a.height = d ? 48 : 10; const c = a.getContext('2d');
+  if (!d) icone(c, nome); else { const [tipo, k, o] = d, e = nome.split('_')[0], f = { s: 7, k: .62, ...o }; if (tipo == 'tiro') pintarProjetil2D(c, { e, ...o }, 1); else if (EFEITOS2D[tipo]) EFEITOS2D[tipo](c, f, k, 1.3); else pintarZona2D(c, { tipo, idade: 1, t: 2, f: 3, ...o }, 1.3); }
+  return iconesProntos[nome] = a.toDataURL();
+}
+const img = (nome, alt = '') => `<img class="px${ehHabilidade(nome) ? ' arte' : ''}" src="${iconeURL(nome)}" alt="${alt}">`;
+// prévia da escolha inicial: passa pelas cinco habilidades da magia
 const PREVIA = {
   raio: [['descarga'], ['feixe'], ['estrela', 38], ['eletrico', 30], ['coluna_raio', 32]], fogo: [['tiro', 0, 'explosao_fogo'], ['coluna_fogo', 24], ['explosao_fogo', 42], ['meteoro', 28], ['corte', 34]],
   gelo: [['tiro', 0, 'anel_gelo'], ['espinhos_gelo', 34], ['tornado', 28], ['prisao', 16], ['cristais', 34]], veneno: [['tiro', 0, 'respingo'], ['poca', 34], ['explosao_veneno', 40], ['espinhos_veneno', 26], ['redemoinho', 34]] };
 function previa(tela, e, legenda) {
-  const c = tela.getContext('2d'), alvo = [104, 104], hx = 28, D = 1.7; let ini = null, qual = -1;
-  const fig = (id, x, pe) => { const q = MOD.sprite(id); c.imageSmoothingEnabled = false; c.drawImage(q.c, x + q.x * 1.5, pe - q.pe * 1.5, q.c.width * 1.5, q.c.height * 1.5); c.imageSmoothingEnabled = true; };
+  const c = tela.getContext('2d'), alvo = [104, 104], hx = 28, D = 1.7; let ini = null, qual = -1; c.imageSmoothingEnabled = false;
+  const fig = (id, x, pe) => { const q = MOD.sprite(id); c.drawImage(q.c, x + q.x * 1.5, pe - q.pe * 1.5, q.c.width * 1.5, q.c.height * 1.5); };
   (function quadro(ms) { if (!tela.isConnected) return; requestAnimationFrame(quadro); if (ms == null) return; ini ??= ms; const s = (ms - ini) / 1000, i = Math.floor(s / D) % 5, k = lim((s % D) / (D * .86)), [nome, r, fim] = PREVIA[e][i]; if (i != qual) { qual = i; legenda.textContent = HABILIDADES[e][i].nome; }
     for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { c.fillStyle = (a + b) % 2 ? '#1d1a2b' : '#232033'; c.fillRect(a * 24, b * 24, 24, 24); }
-    fig('heroi', hx, 116); fig('zumbi', alvo[0], 116); const f = { x: alvo[0], y: 114, r: r || 30, k: .62, s: 7, t: 1 - k, tt: 1 }; let l = [];
-    if (nome == 'tiro') { const m = lim(k / .4); l = m < 1 ? quadrosProjetil({ e, x: hx + 14 + (alvo[0] - hx - 14) * m, y: 104, vx: 1, vy: 0 }) : EFEITOS[fim](f, (k - .4) / .6, s); }
-    else if (nome == 'feixe') l = EFEITOS.feixe({ ...f, x: hx + 10, y: 104, x2: 144, y2: 104 }, k, s); else if (nome == 'corte') l = EFEITOS.corte({ ...f, x: hx, y: 108, ang: 0, alc: 100 }, k, s);
-    else if (EFEITOS[nome]) l = EFEITOS[nome](f, k, s); else l = quadrosZona({ tipo: nome, x: f.x, y: f.y, r, t: (1 - k) * 2, idade: k * 1.6, f: 3 }, s);
-    if (k < 1) for (const o of l) pintarQuadro(c, o); })();
+    fig('heroi', hx, 116); fig('zumbi', alvo[0], 116); if (k >= 1) return; const f = { x: alvo[0], y: 114, r: r || 30, k: .62, s: 7 };
+    if (nome == 'tiro') { const m = lim(k / .4); if (m < 1) pintarProjetil2D(c, { e, x: hx + 14 + (alvo[0] - hx - 14) * m, y: 110, vx: 1, vy: 0 }, s); else EFEITOS2D[fim](c, f, (k - .4) / .6, s); }
+    else if (nome == 'feixe') EFEITOS2D.feixe(c, { ...f, x: hx + 10, y: 110, x2: 144, y2: 110 }, k, s); else if (nome == 'corte') EFEITOS2D.corte(c, { ...f, x: hx, y: 114, ang: 0, alc: 100 }, k, s);
+    else if (EFEITOS2D[nome]) EFEITOS2D[nome](c, f, k, s); else pintarZona2D(c, { tipo: nome, x: f.x, y: f.y, r, t: (1 - k) * 2, idade: k * 1.6, f: 3 }, s); })();
 }

@@ -14,6 +14,22 @@ const CONFIG = {
   status: { queimadura: 3, queimaDps: 4, lentidao: 2.5, veneno: 4, venenoDps: 3.2, congelar: 5, congelado: 1.4, marca: 5 },
   magia: { porNivel: .05, habilidade: .55, intervalo: .3 },                     // dano por nível da magia; fator geral de dano das habilidades 2 a 5; pausa entre uma habilidade e outra
   sinergia: { espera: 1.1 },
+  // combate: reação dos corpos, corrente elétrica e combinações
+  combate: {
+    corrente: { intervalo: .075, alcance: 150, longe: 210 },     // raio em cadeia: pausa entre um impacto e o próximo e distância máxima de cada salto
+    empurrao: { raio: 45, fogo: 85, gelo: 60, veneno: 28, area: 1.7, espera: .4, atrito: 7, max: 260, chefe: .05 },   // força por magia; em área empurra mais; corpos grandes recuam menos
+    abalo: { limite: .2, tempo: .18 },                           // golpe que tira mais de 20% da vida interrompe o inimigo
+    congelando: .45,                                             // segundos entre começar a congelar e virar gelo
+    combos: {
+      'gelo+raio': { alvo: .5, dano: .7, alvos: 3, alcance: 170 },
+      'fogo+veneno': { raio: 60, porDose: 6, dano: .5, danoDose: .16 },
+      'gelo+veneno': { dano: 1 },
+      'fogo+gelo': { alvo: .75, vapor: .22, raio: 58, quebra: 5 },
+      'raio+veneno': { alvo: .3, dano: .75, alvos: 6, alcance: 190, intervalo: .06 },
+      'fogo+raio': { alvo: .7 },
+    },
+    golpe: { parada: .05, espera: .5, zoom: .028 },              // pausa curtíssima e aproximação da câmera nos golpes fortes
+  },
   inicio: { vida: [.58, .77, .9], quantos: [.6, .72, .82, .88, .95], dano: [.42, .5, .6, .7, .85], chefe: [.45, .72, .95] },   // alívio dos primeiros andares, quando ainda há poucas magias
   novaMagia: { nivel: 4, peso: 1.6, foco: .15 },              // cartas de magia nova; foco: dano ganho ao recusar
   // hordas: quantas ondas, de que tamanho, e quantos inimigos ficam vivos ao mesmo tempo
@@ -31,7 +47,7 @@ const CONFIG = {
   ouro: { chance: .05, menos: .3, elite: 2, sala: 5 },
   itens: { cura: .02, juntar: 70 },
   // inimigos: máximo na arena; no modo leve (celular) vale inimigosLeve; se o aparelho não acompanhar, o teto desce sozinho até inimigosMinimo
-  limites: { inimigos: 300, inimigosLeve: 180, inimigosMinimo: 70, projeteis: 140, tiros: 130, zonas: 60, numeros: 60, nomes: 5, pancadas: 4, miras: 12 },
+  limites: { inimigos: 300, inimigosLeve: 180, inimigosMinimo: 70, projeteis: 140, tiros: 130, zonas: 60, numeros: 34, nomes: 3, pancadas: 4, miras: 12 },
   andares: 10,
 };
 const COR_XP = '#35ffc8';   // mesma cor nos cristais do chão e na barra de nível
