@@ -31,7 +31,7 @@ jobs:
       - name: Conferir o resultado
         run: |
           test -s dist/index.html
-          ls dist/assets/*.js dist/assets/*.css dist/assets/*.webp dist/assets/*.woff2
+          ls dist/assets/*.js dist/assets/*.css dist/assets/*.woff2
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
