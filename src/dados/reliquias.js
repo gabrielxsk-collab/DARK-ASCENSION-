@@ -1,0 +1,38 @@
+// ===== Relíquias =====
+// mod: soma nos atributos. Efeitos especiais são consultados por tem('id') nos sistemas.
+// magia/combo: só aparece para quem tem aquela magia, ou pelo menos duas.
+// trava: conquista que libera a relíquia (ver CONQUISTAS). chefe: só cai daquele chefe.
+const RELIQUIAS = {
+  anel:       { nome: 'Anel de Osso', rar: 0, icone: 'coracao', desc: '+20 de vida máxima', mod: { vida: 20 } },
+  pena:       { nome: 'Pena Negra', rar: 0, icone: 'bota', desc: '+10% de velocidade de movimento', mod: { veloc: .1 } },
+  amuleto:    { nome: 'Amuleto Rachado', rar: 0, icone: 'olho', desc: '+6% de chance crítica', mod: { crit: .06 } },
+  bolsa:      { nome: 'Bolsa do Coveiro', rar: 0, icone: 'moeda', desc: '+35% de ouro', mod: { ouro: .35 } },
+  cinzas:     { nome: 'Coração de Cinzas', magia: 'fogo', rar: 1, icone: 'fogo', desc: '+30% de dano de Fogo', mod: { dano_fogo: .3 } },
+  olho:       { nome: 'Olho da Tempestade', magia: 'raio', rar: 1, icone: 'raio', desc: '+18% de crítico com Raio', mod: { crit_raio: .18 } },
+  inverno:    { nome: 'Cristal do Inverno', magia: 'gelo', rar: 1, icone: 'gelo', desc: 'O Gelo congela com 2 acertos a menos', mod: { dano_gelo: .1 } },
+  calice:     { nome: 'Cálice da Peste', magia: 'veneno', rar: 1, icone: 'veneno', desc: 'Envenenar um inimigo contamina mais um vizinho', mod: { dano_veneno: .1 } },
+  botas:      { nome: 'Botas do Andarilho', rar: 1, icone: 'bota', desc: '+8% de velocidade e a esquiva recarrega 30% mais rápido', mod: { esquiva: .3, veloc: .08 } },
+  ampulheta:  { nome: 'Ampulheta Partida', rar: 2, icone: 'tempo', desc: '-12% de recarga das magias', mod: { recarga: .12 } },
+  presaV:     { nome: 'Presa Vampírica', rar: 2, icone: 'caveira', desc: '1,5% do dano direto vira vida', mod: { roubo: .015 } },
+  escudo:     { nome: 'Escudo Espectral', rar: 2, icone: 'escudo', desc: 'Bloqueia um golpe a cada 14 segundos' },
+  catalisador:{ nome: 'Catalisador', combo: 1, rar: 2, icone: 'prisma', desc: 'Sinergias causam 50% mais dano', mod: { sinergia: .5 } },
+  carrasco:   { nome: 'Olho do Carrasco', rar: 2, icone: 'espada', desc: '+35% de dano em quem tem menos de 30% da vida' },
+  lanterna:   { nome: 'Lanterna da Alma', rar: 2, icone: 'chama', desc: 'Parado, você ataca ainda mais rápido', mod: { foco: .25 } },
+  prisma:     { nome: 'Prisma Arcano', combo: 1, rar: 3, icone: 'prisma', desc: 'A cada 12 magias, todas as suas disparam juntas', trava: 'sinergias' },
+  duplo:      { nome: 'Grimório Duplo', rar: 3, icone: 'livro', desc: '+1 projétil, mas -12% de dano', mod: { proj: 1, dano: -.12 }, trava: 'andar4' },
+  tita:       { nome: 'Sangue de Titã', rar: 3, icone: 'coracao', desc: '+60 de vida, -6% de velocidade', mod: { vida: 60, veloc: -.06 } },
+  passo:      { nome: 'Passo Flamejante', rar: 3, icone: 'chama', desc: 'A esquiva deixa um rastro de fogo', trava: 'chefe1' },
+  vazio:      { nome: 'Ampulheta do Vazio', rar: 4, icone: 'tempo', desc: 'Cada abate adianta as magias em 0,05 s', trava: 'abates' },
+  coroaE:     { nome: 'Coroa Elemental', combo: 1, rar: 4, icone: 'coroa', desc: 'Trocar de elemento a cada acerto dá +6% de dano, até 30%', trava: 'andar6' },
+  fenix:      { nome: 'Pena da Fênix', rar: 4, icone: 'chama', desc: 'Uma vez, volta da morte com metade da vida', trava: 'vitoria' },
+  corrente:   { nome: 'Corrente Enferrujada', rar: 3, chefe: 1, icone: 'elo', desc: 'A esquiva atordoa inimigos próximos' },
+  presa:      { nome: 'Presa do Leviatã', magia: 'gelo', rar: 3, chefe: 1, icone: 'gelo', desc: '+35% de dano de Gelo e a lança atravessa mais um', mod: { dano_gelo: .35 } },
+  frasco:     { nome: 'Frasco da Praga', magia: 'veneno', rar: 3, chefe: 1, icone: 'veneno', desc: '+25% de dano de Veneno e +3 acúmulos', mod: { dano_veneno: .25 } },
+  semente:    { nome: 'Semente da Vida', rar: 3, chefe: 1, icone: 'folha', desc: 'Recupera 1 de vida por segundo', mod: { regen: 1 } },
+  devoradora: { nome: 'Devoradora de Almas', rar: 3, chefe: 1, icone: 'espada', desc: 'Cada 3 abates curam cerca de 1 de vida' },
+  magma:      { nome: 'Coração de Magma', magia: 'fogo', rar: 4, chefe: 1, icone: 'fogo', desc: '+35% de dano de Fogo e áreas 20% maiores', mod: { dano_fogo: .35, area: .2 } },
+  olhoAbismo: { nome: 'Olho do Abismo', rar: 4, chefe: 1, icone: 'olho', desc: '+12% de crítico e críticos mais fortes', mod: { crit: .12, critDano: .5 } },
+  pluma:      { nome: 'Pluma Astral', rar: 4, chefe: 1, icone: 'bota', desc: '+1 projétil e +12% de velocidade', mod: { proj: 1, veloc: .12 } },
+  tomo:       { nome: 'Tomo Proibido', rar: 4, chefe: 1, icone: 'livro', desc: '-15% de recarga e +2 trocas de cartas', mod: { recarga: .15 } },
+  eclipse:    { nome: 'Relíquia do Eclipse', rar: 4, chefe: 1, icone: 'coroa', desc: '+30% de dano e +50% nas sinergias', mod: { dano: .3, sinergia: .5 } },
+};

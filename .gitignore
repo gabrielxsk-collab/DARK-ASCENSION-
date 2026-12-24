@@ -1,0 +1,37 @@
+# dependências e build
+node_modules/
+dist/
+/Dark_Ascension.html
+
+# segredos
+.env
+.env.*
+!.env.example
+
+# temporários, caches e logs
+*.log
+*.tmp
+*.bak
+.cache/
+.vite/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# arquivos locais de desenvolvimento (capturas de teste e materiais de estudo)
+/*.png
+/*.jpg
+/teste.html
+/velho.html
+/three.js
+/arte_fonte/
+src/arte/magias.jpeg
+/testes/
+/*.js
+!/montar.js
+/*.sh
+/*.py
+/vite.teste.mjs
+/r[0-9]
+/tk_*.txt

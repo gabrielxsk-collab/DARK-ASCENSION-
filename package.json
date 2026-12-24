@@ -1,0 +1,21 @@
+{
+  "name": "dark-ascension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roguelike de ação em 3D voxel e pixel art, com hordas, magias elementais e cartas de melhoria.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "arquivo-unico": "node montar.js"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "dependencies": {
+    "three": "0.128.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
