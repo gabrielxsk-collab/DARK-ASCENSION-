@@ -7,6 +7,8 @@ const CONFIG = {
   categoria: { especializacao: 3, avancada: 7 },
   ramosPorEscola: 2,
   escala: { base: .64, vida: 1.58, dano: .27, veloc: .035, cadencia: .05, xp: .1 },         // base: vida geral dos inimigos; vida multiplica a cada andar; dano e xp somam
+  // efeitos dos eventos: pressa vale no andar seguinte, semente dura dois andares, coroa e dica valem no próximo chefe
+  eventos: { reflexo: { vida: .16, dano: 1.15 }, aposta: .5, dica: { ouro: 10, vida: .88 }, preso: 15, pressa: { heroi: .15, inimigo: 1.15 }, livro: .3, semente: { andares: 2, cura: .5 }, banquete: 15, coroa: { vida: 1.35, dano: 1.15, ouro: 25 }, aliado: { dano: 9, porAndar: 3, recarga: 1.1, alcance: 330 } },
   dificil: { vida: 1.4, dano: 1.3, ouro: 1.5 },
   ascensao: { vida: .12, dano: .10, fragmentos: .15, maxima: 5 },
   chefe: { vidaBase: 2300, vidaAndar: 1.48, dano: 14, danoAndar: 5.5 },

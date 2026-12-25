@@ -22,7 +22,7 @@ addEventListener('resize', size); size();
 const ZERO = { dano: 0, cad: 0, recarga: 0, dur: 0, crit: .05, critDano: .8, area: 0, vida: 0, veloc: 0, proj: 0, regen: 0, roubo: 0, ouro: 0, sorte: 0, sinergia: 0, esquiva: 0, foco: 0 };
 function recalcular() {
   const s = { ...ZERO };
-  for (const m of P.mods) for (const k in m) s[k] = (s[k] || 0) + m[k];
+  for (const m of P.mods) if (!m.so || m.so == TORRE.n) for (const k in m) if (k != 'so') s[k] = (s[k] || 0) + m[k];
   s.recarga = Math.min(.5, s.recarga); s.veloc = lim(s.veloc, CONFIG.jogador.velocMin, CONFIG.jogador.velocMax); P.st = s;
   P.max = Math.max(40, CONFIG.jogador.vida + s.vida); P.hp = Math.min(P.hp, P.max);
 }
@@ -31,7 +31,7 @@ const aprendida = e => P.magia[e] > 0, magiasAtivas = () => ESCOLAS.filter(apren
 const aliviar = campo => CONFIG.inicio[campo][TORRE.n - 1] ?? 1;
 const tem = id => P.rel.includes(id);
 const grau = (esc, ramo) => P.ramos[esc][ramo];
-function curar(v) { P.hp = Math.min(P.max, P.hp + v); }
+function curar(v) { if (P.semente) v *= CONFIG.eventos.semente.cura; P.hp = Math.min(P.max, P.hp + v); }
 
 // o personagem nasce sem magia nenhuma: a primeira vem do cartão de escolha (ver aprender)
 function novaPartida(ascensao = 0) {

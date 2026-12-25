@@ -33,7 +33,7 @@ const cartaReliquia = k => { const r = RELIQUIAS[k]; return { n: r.nome, d: r.de
 function menuReliquias(titulo_, l) { tocar('reliquia'); cartas(titulo_, 'Escolha uma relíquia. Ela vale até o fim da partida.', l.map(k => ({ ...cartaReliquia(k), f: () => { ganharReliquia(k); resume(); } }))); }
 function menuNovaMagia() { const l = magiasNovas(), bonus = CONFIG.novaMagia.foco; if (!l.length) { resume(); return; }
   cartas('Nova magia', 'O chefe guardava estes segredos. Escolha um caminho.', [...l.map(e => { const q = cartaMagia(e); return { ...q, f: () => { q.f(); resume(); } }; }), { n: 'Manter o foco', d: `Não aprende nada novo e ganha +${pct(bonus)} de dano`, tag: 'Foco', icone: 'espada', f: () => { somar({ dano: bonus }); resume(); } }]); }
-function menuEvento(o) { const e = o.ev; cartas(e.nome, e.texto, e.opcoes.map(q => ({ n: q.n, d: q.d, tag: 'Escolha', icone: q.icone, f: () => { o.usado = true; resume(); q.f(); } }))); }
+function menuEvento(o) { const e = o.ev; cartas(e.nome, e.texto, e.opcoes.map(q => ({ n: q.n, d: typeof q.d == 'function' ? q.d() : q.d, fora: q.fora && !!q.fora(), tag: 'Escolha', icone: q.icone, f: () => { o.usado = true; resume(); q.f(); } }))); }
 function menuDescanso(o) { const usa = f => () => { o.usado = true; f(); resume(); }; cartas('Fogueira', 'O fogo mantém as sombras longe. Só dá tempo para uma coisa.', [
   { n: 'Descansar', d: 'Recupera 45% da vida', tag: 'Descanso', icone: 'coracao', f: usa(() => { curar(P.max * .45); tocar('cura'); }) }, { n: 'Estudar o grimório', d: 'Escolhe uma melhoria', tag: 'Estudo', icone: 'livro', f: () => { o.usado = true; resume(); pedirCartas('Estudo'); } },
   { n: 'Meditar', d: '+12 de vida máxima e +1 troca', tag: 'Preparo', icone: 'chama', f: usa(() => { somar({ vida: 12 }); P.trocas++; }) }]); }
@@ -74,7 +74,13 @@ function menuSantuario() {
 }
 // --- título, escolha inicial e configurações ---
 function titulo() { cena = 'titulo'; limparTransicao(); filaMenus.length = 0; novaPartida(); iniciarAndar(1); document.body.classList.add('fora');
-  menu('Dark Ascension', META.melhor ? `Melhor andar: ${META.melhor}${META.vitorias ? ` · Vitórias: ${META.vitorias}` : ''}` : 'Suba a torre amaldiçoada', [...(RUN.dados ? [{ n: `Continuar (andar ${RUN.dados.n})`, f: continuar }] : []), { n: RUN.dados ? 'Novo jogo' : 'Jogar', f: escolher }, { n: `Santuário (${META.frag})`, f: menuSantuario }, { n: 'Configurações', f: () => configurar(titulo) }], 'inicio'); aplicarNuvem(); }
+  props = TORRE.atual.props = props.filter(q => Math.abs(q.x) > 150 || q.y < -120);   // nada na frente do mago
+  menu('Dark Ascension', 'Suba a torre. Derrube o eclipse.', [], 'inicio'); const nav = document.createElement('nav'), d = RUN.dados;
+  const bt = (classe, icone, nome, detalhe, f) => { const b = document.createElement('button'); b.className = classe; b.innerHTML = `${img(icone)}<div><b>${nome}</b>${detalhe ? `<span>${detalhe}</span>` : ''}</div>`; b.onclick = f; nav.appendChild(b); };
+  if (d) bt('principal', d.P.afin, 'Continuar', `Andar ${d.n}, ${biomaDo(d.n).nome} · Nível ${d.P.lv}`, continuar); else bt('principal', 'espada', 'Jogar', 'Escolha sua primeira magia', escolher);
+  if (d) bt('menor', 'espada', 'Novo jogo', '', escolher); bt('menor', 'prisma', 'Santuário', `${META.frag} ${META.frag == 1 ? 'fragmento' : 'fragmentos'}`, menuSantuario); bt('menor', 'tempo', 'Configurações', '', () => configurar(titulo)); nav.className = d ? 'tres' : '';
+  if (META.partidas) { const p = document.createElement('div'); p.className = 'marcas'; p.innerHTML = [['bota', META.melhor, 'melhor andar'], ['coroa', META.vitorias, META.vitorias == 1 ? 'vitória' : 'vitórias'], ['caveira', META.abates, 'derrotados']].map(([i, v, n]) => `<div>${img(i)}<b>${v.toLocaleString('pt-BR')}</b><span>${n}</span></div>`).join(''); box.appendChild(p); }
+  box.appendChild(nav); aplicarNuvem(); }
 let ascEscolhida = 0;
 // novo jogo: o mago entra na torre sem magia nenhuma, e este cartão é a primeira aquisição
 function escolher() {

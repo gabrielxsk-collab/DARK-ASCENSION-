@@ -6,7 +6,7 @@ function update(dt) {
   if (troca) { passoTroca(dt); return; }
   t += dt; if (chegada && (chegada.some -= dt) <= 0) chegada = null;
   const x = P.x, y = P.y;
-  passoJogador(dt); passoMagias(dt); passoNavegacao(dt); passoInimigos(dt); passoTiros(dt); passoZonas(dt); passoPerigos(dt, x, y);
+  passoJogador(dt); passoMagias(dt); passoAliado(dt); passoNavegacao(dt); passoInimigos(dt); passoTiros(dt); passoZonas(dt); passoPerigos(dt, x, y);
   limitar(P, CONFIG.jogador.raio); passoItens(dt); passoSala(dt);
   if (P.hp <= 0) { morrer(); if (P.morto) return; }
   if (P.xp >= P.need) subirNivel();

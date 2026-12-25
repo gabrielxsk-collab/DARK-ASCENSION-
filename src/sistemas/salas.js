@@ -2,7 +2,7 @@
 const TORRE = { n: 1, b: 0, salas: new Map(), atual: null, ondas: 0, fila: [], portas: [] };
 let troca = null, saidas = null, vento = null;
 function iniciarAndar(n) {
-  TORRE.n = n; TORRE.b = BIOMAS.indexOf(biomaDo(n)); TORRE.salas = gerarAndar(n); for (const s of TORRE.salas.values()) mobiliar(s, BIOMAS[TORRE.b]); saidas = null; troca = null; entrarSala(TORRE.salas.get('0,0')); if (cena == 'jogo') salvarRun();
+  TORRE.n = n; TORRE.b = BIOMAS.indexOf(biomaDo(n)); TORRE.salas = gerarAndar(n); for (const s of TORRE.salas.values()) mobiliar(s, BIOMAS[TORRE.b]); saidas = null; troca = null; aliado = null; entrarSala(TORRE.salas.get('0,0')); if (cena == 'jogo') { salvarRun(); eventosDoAndar(); }
 }
 function entrarSala(s, dir) {
   TORRE.atual = s; limparHorda(); S = s.S; en = []; pr = []; hz = []; gems = []; zonas = []; marcas = []; ondas = []; ataques = []; fx = []; agenda.length = 0; nevoa = 0; vento = null; props = s.props; arm = s.arm; objetos = s.objetos; saidas = s.saidas || null;
@@ -40,10 +40,10 @@ function usarObjeto(o) {
 }
 function chefeMorreu(o) {
   for (const q of en) if (!q.boss) { q.hp = 0; soltarItem('xp', q.x, q.y, q.xp * .5); } en = []; limparHorda(); hz = []; marcas = []; ondas = []; ataques = []; zonas = zonas.filter(z => !z.hostil); arm = TORRE.atual.arm = arm.filter(a => !a.chefe); nevoa = 0; tremor = 1; tocar('chefe'); const s = TORRE.atual;
-  if (s.tipo == 'chefe') P.chefes++; else P.guardioes++; P.hp = Math.min(P.max, P.hp + P.max * .35); for (let i = 0; i < 5; i++) soltarItem('ouro', o.x, o.y, 5);
+  if (s.tipo == 'chefe') P.chefes++; else P.guardioes++; const coroado = P.coroa; P.coroa = P.dica = 0; P.hp = Math.min(P.max, P.hp + P.max * .35); for (let i = 0; i < 5; i++) soltarItem('ouro', o.x, o.y, 5);
   const rel = CHEFES[o.id].reliquia; agendar(1.1, () => { s.limpa = true; // só libera as portas depois do espólio
     if (!tem(rel) && serve(rel)) abrirMenu(() => menuReliquias('Vitória sobre ' + CHEFES[o.id].nome, [rel, ...sortearReliquias(1, 2)])); else pedirReliquia('Espólios do chefe', 3, 2);
-    if (magiasNovas().length) abrirMenu(menuNovaMagia);
+    if (coroado) pedirReliquia('Tesouro da coroa', 3, 2); if (magiasNovas().length) abrirMenu(menuNovaMagia);
     if (TORRE.n % CONFIG.andares == 0) abrirMenu(menuVitoria); else abrirSaidas(); });
 }
 function abrirSaidas() { const escada = TORRE.n % 4 == 3, cx = lim(P.x, -S + 230, S - 230), cy = P.y - 170 > -S + 190 ? P.y - 170 : P.y + 170; saidas = TORRE.atual.saidas = [false, true].map((dif, i) => ({ x: cx + (i ? 130 : -130), y: cy, dif, escada })); arm = TORRE.atual.arm = arm.filter(a => !saidas.some(p => dist(p, a) < a.r + 60)); props = TORRE.atual.props = props.filter(q => !saidas.some(p => dist(p, q) < 110)); montarNavegacao(); salaVersao++; abrirMenu(menuSaidas); }

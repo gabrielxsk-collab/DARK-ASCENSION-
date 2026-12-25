@@ -27,6 +27,7 @@
     "sistemas/chefes",
     "sistemas/mapa",
     "sistemas/horda",
+    "sistemas/acasos",
     "sistemas/salas",
     "sistemas/jogador",
     "sistemas/progressao",

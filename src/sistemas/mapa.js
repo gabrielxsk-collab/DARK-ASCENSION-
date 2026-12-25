@@ -72,7 +72,7 @@ function mobiliar(s, b) {
   if (s.arm.filter(a => a.tipo == 'fenda').length == 1) s.arm = s.arm.filter(a => a.tipo != 'fenda');
   s.clima = luta && b.clima && Math.random() < .55 ? b.clima : null;
   s.objetos = []; const obj = (tipo, op = {}) => s.objetos.push({ tipo, x: 0, y: s.tipo == 'inicio' ? -120 : -60, r: 44, ...op });
-  if (s.tipo == 'tesouro') obj('bau', { rel: 3 }); if (s.tipo == 'secreta') obj('bau', { rel: 3, minRar: 2, segredo: 1 }); if (s.tipo == 'loja') obj('mercador'); if (s.tipo == 'evento') obj('altar', { ev: rnd(EVENTOS) }); if (s.tipo == 'descanso') obj('fogueira');
+  if (s.tipo == 'tesouro') obj('bau', { rel: 3 }); if (s.tipo == 'secreta') obj('bau', { rel: 3, minRar: 2, segredo: 1 }); if (s.tipo == 'loja') obj('mercador'); if (s.tipo == 'evento') obj('altar', { ev: sortearEvento() }); if (s.tipo == 'descanso') obj('fogueira');
 }
 // nenhuma porta nem canto pode ficar isolado por muros
 function arenaAberta(lista, R) { const { n, blo } = gradeDe(lista, R), m = n >> 1, campo = espalhar(n, blo, m, m); let presas = 0; for (let k = 0; k < n * n; k++) if (!blo[k] && campo[k] == 65535) presas++; return !blo[m * n + m] && [m, (n - 1) * n + m, m * n, m * n + n - 1].every(k => campo[k] < 65535) && presas < 6; }

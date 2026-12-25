@@ -22,7 +22,7 @@ function tamanhoOnda(s, c, i) { const h = CONFIG.horda; return Math.max(4, Math.
 function chamarOnda(s) {
   const { c, n } = TORRE.plano[TORRE.onda], comp = COMPOSICOES[c], h = CONFIG.horda; TORRE.onda++; TORRE.ondas--; TORRE.tamOnda = n; TORRE.espera = Math.max(h.esperaMin, h.espera - TORRE.n * .4);
   const frentes = Array.from({ length: comp.frentes }, ((a) => (_, i) => a + i * TAU / comp.frentes + entre(-.35, .35))(Math.random() * TAU)), ultima = !TORRE.ondas;
-  const elites = s.tipo == 'elite' ? h.salaElite.elites + (TORRE.n / 4 | 0) : ultima ? h.capitao : 0; let falta = n, f = 0;
+  const elites = s.tipo == 'elite' || s.guardada ? h.salaElite.elites + (TORRE.n / 4 | 0) : ultima ? h.capitao : 0; let falta = n, f = 0;
   while (falta > 0) { const q = Math.min(falta, Math.round(entre(...h.pelotao))); TORRE.fila.push({ ang: frentes[f++ % frentes.length], q, comp, borda: Math.random() < .4, elite: f <= elites }); falta -= q; }
   avisoTela(TORRE.totalOndas > 1 ? `Onda ${TORRE.onda}: ${comp.nome}` : comp.nome); tocar('aviso');
 }
