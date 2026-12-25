@@ -2,7 +2,7 @@
 const TORRE = { n: 1, b: 0, salas: new Map(), atual: null, ondas: 0, fila: [], portas: [] };
 let troca = null, saidas = null, vento = null;
 function iniciarAndar(n) {
-  TORRE.n = n; TORRE.b = BIOMAS.indexOf(biomaDo(n)); if (P.modo == 'dia') guardarBaralhos(n); doDia('andar' + n, () => { TORRE.salas = P.modo == 'corrida' ? gerarCorrida(n) : gerarAndar(n); for (const s of TORRE.salas.values()) mobiliar(s, BIOMAS[TORRE.b]); }); saidas = null; troca = null; aliado = null; entrarSala(TORRE.salas.get('0,0')); if (cena == 'jogo') { salvarRun(); eventosDoAndar(); }
+  TORRE.n = n; TORRE.b = BIOMAS.indexOf(biomaDo(n)); if (P.modo == 'dia') guardarBaralhos(n); doDia('andar' + n, () => { TORRE.salas = P.modo == 'corrida' ? gerarCorrida(n) : gerarAndar(n); for (const s of TORRE.salas.values()) mobiliar(s, BIOMAS[TORRE.b]); }); saidas = null; troca = null; aliado = null; entrarSala(TORRE.salas.get('0,0')); if (cena == 'jogo') { salvarRun(); registrarTorre(); eventosDoAndar(); }
 }
 function entrarSala(s, dir) {
   TORRE.atual = s; objetivo = null; limparHorda(); S = s.S; en = []; pr = []; hz = []; gems = []; zonas = []; marcas = []; ondas = []; ataques = []; fx = []; agenda.length = 0; nevoa = 0; vento = null; props = s.props; arm = s.arm; objetos = s.objetos; saidas = s.saidas || null;
@@ -14,7 +14,7 @@ function entrarSala(s, dir) {
 }
 function montarPortas() { const s = TORRE.atual; TORRE.portas = Object.keys(s.viz).map(dir => { const d = DIRS[dir]; return { dir, x: d[0] * S, y: d[1] * S, para: TORRE.salas.get(s.viz[dir]), secreta: !!s.secretas[dir] }; }); }
 const trancada = () => !TORRE.atual.limpa;
-function comecarLuta(s) { if (s.tipo == 'chefe' || s.tipo == 'guardiao') { invocarChefe(BIOMAS[TORRE.b][s.tipo]); prepararReforcos(); } else doDia('luta' + TORRE.n + s.k, () => s.objetivo ? comecarObjetivo(s) : prepararHorda(s)); }
+function comecarLuta(s) { if (s.tipo == 'chefe' || s.tipo == 'guardiao') { const l = chefesDaSala(s.tipo), par = l.map(id => invocarChefe(id, l.length > 1 ? CONFIG.alem.duploVida : 1)); if (par[1]) { const d = Math.hypot(par[0].x, par[0].y) || 1; par[1].x = lim(par[0].x + par[0].y / d * 190, -S + 90, S - 90); par[1].y = lim(par[0].y - par[0].x / d * 190, -S + 90, S - 90); avisoTela('Eclipse duplo'); } prepararReforcos(); } else doDia('luta' + TORRE.n + s.k, () => s.objetivo ? comecarObjetivo(s) : prepararHorda(s)); }
 function desafio() { const s = TORRE.atual; s.limpa = false; s.desafio = true; s.tipoAntigo = s.tipo; s.tipo = 'elite'; prepararHorda(s); }
 function salaVencida(s, premio) {
   s.limpa = true; hz = []; marcas = []; ataques = []; tocar('porta'); soltarItem('ouro', P.x + 30, P.y, CONFIG.ouro.sala); if (s.desafio) s.tipo = s.tipoAntigo;
@@ -39,6 +39,8 @@ function usarObjeto(o) {
   if (o.tipo == 'mercador') abrirMenu(() => menuLoja(o)); if (o.tipo == 'altar') abrirMenu(() => menuEvento(o)); if (o.tipo == 'fogueira') abrirMenu(() => menuDescanso(o));
 }
 function chefeMorreu(o) {
+  // eclipse duplo: a luta só termina quando os dois caem
+  if (en.some(q => q.boss && q !== o && q.hp > 0)) { ataques = ataques.filter(a => a.dono !== o); P.chefes++; tremor = 1; tocar('chefe'); avisoTela(`${o.nome} caiu`); for (let i = 0; i < 4; i++) soltarItem('ouro', o.x, o.y, 5); return; }
   for (const q of en) if (!q.boss) { q.hp = 0; soltarItem('xp', q.x, q.y, q.xp * .5); } en = []; limparHorda(); hz = []; marcas = []; ondas = []; ataques = []; zonas = zonas.filter(z => !z.hostil); arm = TORRE.atual.arm = arm.filter(a => !a.chefe); nevoa = 0; tremor = 1; tocar('chefe'); const s = TORRE.atual;
   if (s.tipo == 'chefe') P.chefes++; else P.guardioes++; const coroado = P.coroa; P.coroa = P.dica = 0; P.hp = Math.min(P.max, P.hp + P.max * .35); for (let i = 0; i < 5; i++) soltarItem('ouro', o.x, o.y, 5);
   const rel = CHEFES[o.id].reliquia; agendar(1.1, () => { s.limpa = true; // só libera as portas depois do espólio
@@ -48,7 +50,7 @@ function chefeMorreu(o) {
     if (P.modo == 'corrida') nivelarCorrida(TORRE.n + 1);
     if (noFim()) abrirMenu(menuVitoria); else abrirSaidas(); });
 }
-function abrirSaidas() { const escada = TORRE.n % 4 == 3, cx = lim(P.x, -S + 230, S - 230), cy = P.y - 170 > -S + 190 ? P.y - 170 : P.y + 170; saidas = TORRE.atual.saidas = P.modo == 'corrida' ? [{ x: cx, y: cy, dif: false, escada }] : [false, true].map((dif, i) => ({ x: cx + (i ? 130 : -130), y: cy, dif, escada })); arm = TORRE.atual.arm = arm.filter(a => !saidas.some(p => dist(p, a) < a.r + 60)); props = TORRE.atual.props = props.filter(q => !saidas.some(p => dist(p, q) < 110)); montarNavegacao(); salaVersao++; if (P.modo != 'corrida') abrirMenu(menuSaidas); }
+function abrirSaidas() { const escada = TORRE.n % 4 == 3, cx = lim(P.x, -S + 230, S - 230), cy = P.y - 170 > -S + 190 ? P.y - 170 : P.y + 170; saidas = TORRE.atual.saidas = alemDoEclipse(TORRE.n + 1) ? portaisAlem(cx, cy, escada) : P.modo == 'corrida' ? [{ x: cx, y: cy, dif: false, escada }] : [false, true].map((dif, i) => ({ x: cx + (i ? 130 : -130), y: cy, dif, escada })); arm = TORRE.atual.arm = arm.filter(a => !saidas.some(p => dist(p, a) < a.r + 60)); props = TORRE.atual.props = props.filter(q => !saidas.some(p => dist(p, q) < 110)); montarNavegacao(); salaVersao++; if (P.modo != 'corrida') abrirMenu(menuSaidas); }
 // --- perigos do cenário e clima ---
 const fase = a => (t + a.f) % 4, ativa = a => fase(a) >= 3, avisoArm = a => fase(a) >= 2 && !ativa(a);
 function passoPerigos(dt, x0, y0) {

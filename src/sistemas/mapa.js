@@ -14,11 +14,11 @@ function gerarAndar(n) {
     const liga = (a, b, dir, segredo) => { a.viz[dir] = b.k; b.viz[DIRS[dir][2]] = a.k; if (segredo) a.secretas[dir] = true; };
     const livres = s => Object.keys(DIRS).filter(d => !salas.has(chaveSala(s.x + DIRS[d][0], s.y + DIRS[d][1])));
     // caminho principal
-    const total = P.modo == 'dia' ? 5 : 6 + (n >= 5 ? 1 : 0), caminho = [nova(0, 0, 'inicio')]; let ok = true;
+    const curto = P.modo == 'dia' || alemDoEclipse(n), total = curto ? 5 : 6 + (n >= 5 ? 1 : 0), caminho = [nova(0, 0, 'inicio')]; let ok = true;
     for (let i = 1; i < total && ok; i++) { const a = caminho[i - 1], d = livres(a); if (!d.length) { ok = false; break; } const dir = d.includes('n') && Math.random() < .4 ? 'n' : rnd(d); const b = nova(a.x + DIRS[dir][0], a.y + DIRS[dir][1], i == total - 1 ? (n % 2 ? 'guardiao' : 'chefe') : i == total - 3 ? 'elite' : 'combate'); liga(a, b, dir); caminho.push(b); }
     if (!ok) continue;
     // ramos laterais: nunca encostados na sala do chefe
-    const extras = ['tesouro', 'evento', 'loja', Math.random() < .6 ? 'descanso' : 'evento', 'combate', ...(P.modo == 'dia' ? [] : ['combate']), 'secreta'];
+    const extras = ['tesouro', 'evento', 'loja', Math.random() < .6 ? 'descanso' : 'evento', 'combate', ...(curto ? [] : ['combate']), 'secreta'];
     for (const tipo of extras) { const base = embaralhar([...salas.values()].filter(s => !['chefe', 'guardiao', 'secreta'].includes(s.tipo) && !(tipo == 'secreta' && s.tipo == 'inicio') && livres(s).length && Object.keys(s.viz).length < 3))[0]; if (!base) { ok = false; break; } const dir = rnd(livres(base)); liga(base, nova(base.x + DIRS[dir][0], base.y + DIRS[dir][1], tipo), dir, tipo == 'secreta'); }
     // atalhos: salas vizinhas às vezes se ligam, criando circuitos e menos idas e voltas
     let atalhos = 0; const fechada = o => ['chefe', 'guardiao', 'secreta'].includes(o.tipo); for (const a of embaralhar([...salas.values()])) for (const dir of ['l', 's']) { const b = salas.get(chaveSala(a.x + DIRS[dir][0], a.y + DIRS[dir][1])); if (ok && b && atalhos < 3 && !a.viz[dir] && !fechada(a) && !fechada(b) && Math.random() < .55) { liga(a, b, dir); atalhos++; } }

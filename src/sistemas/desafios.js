@@ -1,17 +1,17 @@
 // ===== Desafios da Torre: Corrida dos Chefes e Desafio do Dia =====
 // Os dois usam o combate, as cartas e as relíquias da torre comum. Recordes e partidas ficam em uma chave própria,
 // então um desafio nunca mexe na partida salva da torre.
-const CHAVE_DES = 'dark-ascension-desafios', DES0 = () => ({ v: 1, corrida: { tempo: 0, chefes: 0, vitorias: 0 }, dia: { data: '', melhor: 0, venceu: 0, recorde: 0, dias: 0 }, runs: { corrida: { quando: 0, dados: null }, dia: { quando: 0, dados: null } } });
+const CHAVE_DES = 'dark-ascension-desafios', DES0 = () => ({ v: 1, conta: { nome: '', codigo: '', segredo: '' }, torre: { andar: 0, tempo: 0, nivel: 0, magia: '' }, corrida: { tempo: 0, chefes: 0, vitorias: 0 }, dia: { data: '', melhor: 0, tempo: 0, chefes: 0, venceu: 0, recorde: 0, dias: 0 }, runs: { corrida: { quando: 0, dados: null }, dia: { quando: 0, dados: null } } });
 function lerDes(d) {
   const s = DES0(); if (!d || typeof d != 'object' || d.v > s.v) return s;
-  for (const m of ['corrida', 'dia']) { for (const k in s[m]) { const v = d[m] && d[m][k]; if (typeof s[m][k] == 'number' ? Number.isFinite(v) && v >= 0 : typeof v == 'string') s[m][k] = v; } const r = validarRun(d.runs && d.runs[m]); s.runs[m] = r.dados && r.dados.P.modo != m ? { quando: 0, dados: null } : r; }
+  for (const m of ['conta', 'torre', 'corrida', 'dia']) { for (const k in s[m]) { const v = d[m] && d[m][k]; if (typeof s[m][k] == 'number' ? Number.isFinite(v) && v >= 0 : typeof v == 'string') s[m][k] = v; } if (m == 'torre' || m == 'conta') continue; const r = validarRun(d.runs && d.runs[m]); s.runs[m] = r.dados && r.dados.P.modo != m ? { quando: 0, dados: null } : r; }
   return s;
 }
 let DES = lerDes(ler(CHAVE_DES)); const salvarDes = () => { guardar(CHAVE_DES, DES); aoSalvar(); };
 // junta dois aparelhos: fica o melhor de cada recorde e a partida mais recente
 function juntarDes(a, b) {
-  const s = DES0(), menor = (x, y) => x && y ? Math.min(x, y) : x || y; for (const k of ['chefes', 'vitorias']) s.corrida[k] = Math.max(a.corrida[k], b.corrida[k]); s.corrida.tempo = menor(a.corrida.tempo, b.corrida.tempo);
-  const [v, n] = a.dia.data > b.dia.data ? [b.dia, a.dia] : [a.dia, b.dia]; s.dia = { ...n }; if (v.data == n.data) for (const k of ['melhor', 'venceu']) s.dia[k] = Math.max(v[k], n[k]); for (const k of ['recorde', 'dias']) s.dia[k] = Math.max(v[k], n[k]);
+  const s = DES0(); s.conta = a.conta.segredo ? a.conta : b.conta; s.torre = b.torre.andar > a.torre.andar ? b.torre : a.torre; const menor = (x, y) => x && y ? Math.min(x, y) : x || y; for (const k of ['chefes', 'vitorias']) s.corrida[k] = Math.max(a.corrida[k], b.corrida[k]); s.corrida.tempo = menor(a.corrida.tempo, b.corrida.tempo);
+  const [v, n] = a.dia.data > b.dia.data ? [b.dia, a.dia] : [a.dia, b.dia]; s.dia = { ...n }; if (v.data == n.data) { if (v.melhor > n.melhor) for (const k of ['melhor', 'tempo', 'chefes']) s.dia[k] = v[k]; s.dia.venceu = Math.max(v.venceu, n.venceu); } for (const k of ['recorde', 'dias']) s.dia[k] = Math.max(v[k], n[k]);
   for (const m in s.runs) s.runs[m] = b.runs[m].quando > a.runs[m].quando ? b.runs[m] : a.runs[m]; return s;
 }
 
@@ -22,8 +22,8 @@ const doDia = (nome, f) => P && P.modo == 'dia' ? comSemente(`${P.dia}|${nome}`,
 const sorteio = (nome, f) => { if (!P || P.modo != 'dia') return f(); P.sorteios = (P.sorteios || 0) + 1; return doDia(nome + P.sorteios, f); };
 
 const hoje = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join('-'); };
-const planoDoDia = data => comSemente(data, () => { const ids = b => Object.keys(REGRAS).filter(k => !!REGRAS[k].boa == b); return { data, magia: rnd(ESCOLAS), biomas: embaralhar(BIOMAS.map((_, i) => i)).slice(0, CONFIG.desafios.dia.andares), regras: [rnd(ids(true)), rnd(ids(false))] }; });
-const ultimoAndar = () => P.modo ? CONFIG.desafios[P.modo].andares : CONFIG.andares, noFim = () => TORRE.n % ultimoAndar() == 0;
+const planoDoDia = data => comSemente(data, () => { const ids = b => Object.keys(REGRAS).filter(k => !REGRAS[k].lei && !!REGRAS[k].boa == b); return { data, magia: rnd(ESCOLAS), biomas: embaralhar(BIOMAS.slice(0, N_BIOMAS).map((_, i) => i)).slice(0, CONFIG.desafios.dia.andares), regras: [rnd(ids(true)), rnd(ids(false))] }; });
+const ultimoAndar = () => P.modo ? CONFIG.desafios[P.modo].andares : CONFIG.andares, noFim = () => TORRE.n == ultimoAndar();
 const relogio = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const chefeDoAndar = n => CHEFES[biomaDo(n)[n % 2 ? 'guardiao' : 'chefe']].nome;
 
@@ -49,6 +49,6 @@ function pontosDia(venceu) { const c = CONFIG.desafios.dia.pontos; return Math.r
 function encerrarDesafio(venceu) {
   const m = P.modo, c = CONFIG.desafios[m], n = chefesVencidos(), r = { venceu, chefes: n, tempo: t }; DES.runs[m] = { quando: Date.now(), dados: null }; let frag = n * c.fragChefe + P.abates * .025 + (venceu ? c.fragVitoria : 0);
   if (m == 'corrida') { const q = DES.corrida; r.recorde = venceu ? !q.tempo || t < q.tempo : !q.vitorias && n > q.chefes; if (venceu) { q.vitorias++; q.tempo = q.tempo ? Math.min(q.tempo, t) : t; } q.chefes = Math.max(q.chefes, n); }
-  else { const q = DES.dia; r.pontos = pontosDia(venceu); if (q.data != P.dia && P.dia > q.data) { q.data = P.dia; q.melhor = q.venceu = 0; } r.recorde = r.pontos > q.recorde; q.recorde = Math.max(q.recorde, r.pontos); if (q.data == P.dia) { r.doDia = r.pontos > q.melhor; q.melhor = Math.max(q.melhor, r.pontos); if (venceu && !q.venceu) { q.venceu = 1; q.dias++; r.primeira = 1; frag += c.fragPrimeira; } } }
-  r.frag = Math.round(frag); META.frag += r.frag; META.partidas++; META.abates += P.abates; META.sinergias += P.sinergias; META.guardioes += P.guardioes; r.novas = Object.keys(CONQUISTAS).filter(k => !META.desbl.includes(k) && CONQUISTAS[k].ok(META)); META.desbl.push(...r.novas); salvarMeta(); salvarDes(); return P.fechada = r;
+  else { const q = DES.dia; r.pontos = pontosDia(venceu); if (q.data != P.dia && P.dia > q.data) { q.data = P.dia; q.melhor = q.venceu = q.tempo = q.chefes = 0; } r.recorde = r.pontos > q.recorde; q.recorde = Math.max(q.recorde, r.pontos); if (q.data == P.dia) { r.doDia = r.pontos > q.melhor; if (r.doDia) { q.melhor = r.pontos; q.tempo = Math.round(t); q.chefes = n; } if (venceu && !q.venceu) { q.venceu = 1; q.dias++; r.primeira = 1; frag += c.fragPrimeira; } } }
+  r.frag = Math.round(frag); META.frag += r.frag; META.partidas++; META.abates += P.abates; META.sinergias += P.sinergias; META.guardioes += P.guardioes; r.novas = Object.keys(CONQUISTAS).filter(k => !META.desbl.includes(k) && CONQUISTAS[k].ok(META)); META.desbl.push(...r.novas); salvarMeta(); salvarDes(); avisarRede(); return P.fechada = r;
 }

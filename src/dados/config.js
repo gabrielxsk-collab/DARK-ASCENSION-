@@ -78,6 +78,8 @@ const CONFIG = {
   // inimigos: máximo na arena; no modo leve (celular) vale inimigosLeve; se o aparelho não acompanhar, o teto desce sozinho até inimigosMinimo
   limites: { inimigos: 300, inimigosLeve: 180, inimigosMinimo: 70, projeteis: 140, tiros: 130, zonas: 60, ataques: 70, numeros: 34, nomes: 3, miras: 12 },
   andares: 10,
+  // Além do Eclipse (andar 11 em diante): crescimento por andar, chefes em dupla a cada tantos andares e fragmentos por andar
+  alem: { vida: 1.17, chefe: 1.15, dano: 1.07, horda: .3, duplo: 5, duploVida: .58, frag: 6 },
   // Desafios da Torre. corrida: nível no primeiro chefe, níveis por chefe vencido e ajuste de vida e dano de cada um dos dez
   desafios: {
     corrida: { andares: 10, nivel: 6, porChefe: 3, heroi: { vida: 80 }, vida: [1.35, 1.35, 1.1, 1.2, 1.35, 1, .98, .9, .8, .58], dano: [.85, .8, .62, .66, .66, .57, .52, .47, .42, .39], fragChefe: 7, fragVitoria: 30 },

@@ -21,12 +21,12 @@ if (!META.melhor) { const velho = ler('grimorio-recorde'); META.melhor = velho &
 const gravar = () => guardar(CHAVE_CFG, cfg);
 function salvarMeta() { const antes = ler(CHAVE_META); if (lerMeta(antes)) guardar(CHAVE_BAK, antes); META.quando = Date.now(); guardar(CHAVE_META, META); aoSalvar(); }
 // --- partida em andamento: salva sozinha no começo de cada andar ---
-function salvarRun() { if (!magiasAtivas().length) return; /* antes da primeira magia não há partida para guardar */ const { acao, morto, ...resto } = P; const foto = { quando: Date.now(), dados: JSON.parse(JSON.stringify({ n: TORRE.n, t, P: resto })) }; if (P.modo) { DES.runs[P.modo] = foto; salvarDes(); return; } RUN = foto; guardar(CHAVE_RUN, RUN); aoSalvar(); }
+function salvarRun() { if (!magiasAtivas().length) return; /* antes da primeira magia não há partida para guardar */ const { acao, morto, ...resto } = P; const foto = { quando: Date.now(), dados: JSON.parse(JSON.stringify({ n: TORRE.n, t, P: resto })) }; if (P.modo) { DES.runs[P.modo] = foto; salvarDes(); avisarRede(); return; } RUN = foto; guardar(CHAVE_RUN, RUN); aoSalvar(); avisarRede(); }
 function apagarRun() { if (!RUN.dados) return; RUN = { quando: Date.now(), dados: null }; guardar(CHAVE_RUN, RUN); aoSalvar(); }
 function carregarRun(r = RUN) {
   const d = JSON.parse(JSON.stringify(r.dados)); novaPartida(d.P.asc); const base = P; P = { ...base, ...d.P, acao: null, morto: null, pulo: 0, preso: 0, lento: 0, silencio: 0, rel: d.P.rel.filter(k => RELIQUIAS[k]) };
   for (const c of ['folego', 'cansado', 'corre']) delete P[c];   // campos de versões antigas, sem uso
-  for (const c of ['magia', 'ramos', 'cd', 'conta']) P[c] = { ...base[c], ...d.P[c] }; const hp = P.hp; recalcular(); P.hp = Math.max(1, Math.min(P.max, hp || P.max)); t = d.t || 0; return d.n;
+  for (const c of ['magia', 'ramos', 'cd', 'conta']) P[c] = { ...base[c], ...d.P[c] }; if (P.fechada && !P.modo) { P.venceu = 1; P.pago = P.pago || { frag: Math.round((d.n * 4 + P.guardioes * 8 + P.chefes * 14 + P.abates * .025 + 40) * (1 + P.asc * CONFIG.ascensao.fragmentos)), abates: P.abates, sinergias: P.sinergias, guardioes: P.guardioes }; } P.fechada = null; /* partidas antigas que passaram do andar 10 */ const hp = P.hp; recalcular(); P.hp = Math.max(1, Math.min(P.max, hp || P.max)); t = d.t || 0; return d.n;
 }
 // --- exportar, importar e juntar o progresso de dois aparelhos ---
 const vazio = m => !m.partidas && !m.frag && !Object.keys(m.comp).length;
@@ -35,17 +35,19 @@ const exportar = () => 'DA' + VERSAO_SAVE + '.' + btoa(unescape(encodeURICompone
 function importar(codigo) {
   const m = /^\s*DA(\d+)\.([\w+/=\s]+)$/.exec(codigo); if (!m) return 'Código inválido. Copie o texto inteiro, começando por DA.'; if (+m[1] > VERSAO_SAVE) return 'Este código é de uma versão mais nova do jogo.';
   let d; try { d = JSON.parse(decodeURIComponent(escape(atob(m[2].replace(/\s/g, ''))))); } catch (e) { return 'Código incompleto. Copie o texto inteiro.'; } const meta = lerMeta(d.meta); if (!meta) return 'Não encontrei progresso neste código.';
-  Object.assign(META, meta); salvarMeta(); RUN = { ...validarRun(d.run), quando: Date.now() }; guardar(CHAVE_RUN, RUN); if (d.des) { DES = lerDes(d.des); salvarDes(); } return '';
+  Object.assign(META, meta); salvarMeta(); RUN = { ...validarRun(d.run), quando: Date.now() }; guardar(CHAVE_RUN, RUN); if (d.des) { const conta = DES.conta; DES = lerDes(d.des); if (!temConta()) DES.conta = conta; salvarDes(); } return '';
 }
 // fecha a partida: soma fragmentos, recordes e conquistas; devolve o resumo
 function encerrarPartida(venceu) {
   if (P.modo) return P.fechada || encerrarDesafio(venceu);
-  apagarRun(); if (P.fechada) return P.fechada;
-  const frag = Math.round((TORRE.n * 4 + P.guardioes * 8 + P.chefes * 14 + P.abates * .025 + (venceu ? 40 : 0)) * (1 + P.asc * CONFIG.ascensao.fragmentos));
-  META.frag += frag; META.partidas++; META.abates += P.abates; META.sinergias += P.sinergias; META.guardioes += P.guardioes;
+  apagarRun(); if (P.fechada) return P.fechada; registrarTorre();
+  // quem segue Além do Eclipse fecha a partida duas vezes: na segunda só entra o que veio depois da vitória
+  const pago = P.pago || { frag: 0, abates: 0, sinergias: 0, guardioes: 0 }, alem = Math.max(0, TORRE.n - CONFIG.andares), primeira = venceu && !P.venceu; if (venceu) P.venceu = 1;
+  const total = Math.round(((TORRE.n - alem) * 4 + alem * CONFIG.alem.frag + P.guardioes * 8 + P.chefes * 14 + P.abates * .025 + (P.venceu ? 40 : 0)) * (1 + P.asc * CONFIG.ascensao.fragmentos)), frag = Math.max(0, total - pago.frag);
+  META.frag += frag; if (!P.pago) META.partidas++; META.abates += P.abates - pago.abates; META.sinergias += P.sinergias - pago.sinergias; META.guardioes += P.guardioes - pago.guardioes; P.pago = { frag: total, abates: P.abates, sinergias: P.sinergias, guardioes: P.guardioes };
   const recorde = TORRE.n > META.melhor; META.melhor = Math.max(META.melhor, TORRE.n);
-  if (venceu) META.vitorias++;
-  const subiu = venceu && P.asc >= META.asc && META.asc < CONFIG.ascensao.maxima; if (subiu) META.asc++;
+  if (primeira) META.vitorias++;
+  const subiu = primeira && P.asc >= META.asc && META.asc < CONFIG.ascensao.maxima; if (subiu) META.asc++;
   const novas = Object.keys(CONQUISTAS).filter(k => !META.desbl.includes(k) && CONQUISTAS[k].ok(META)); META.desbl.push(...novas);
-  salvarMeta(); return P.fechada = { frag, recorde, novas, subiu };
+  salvarMeta(); avisarRede(); return P.fechada = { frag, recorde, novas, subiu };
 }

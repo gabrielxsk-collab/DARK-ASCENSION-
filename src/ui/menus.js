@@ -44,7 +44,7 @@ function menuLoja(o) {
 }
 // explica os dois portais (ou escadas) assim que eles aparecem; os números saem do CONFIG
 function menuSaidas() {
-  if (!saidas) { resume(); return; }
+  if (!saidas) { resume(); return; } if (saidas[0].lei) return menuLeis();
   const escada = saidas[0].escada, n = TORRE.n + 1, d = CONFIG.dificil, a = v => '+' + pct(v - 1), nasceu = performance.now(), sair = () => { if (performance.now() - nasceu > 350) resume(); };
   const caminhos = [
     { nome: 'Normal', lado: escada ? 'Escada azul, à esquerda' : 'Portal azul, à esquerda', icone: 'bota', ideia: 'Para subir com mais segurança.', linhas: [['', 'Inimigos e chefe', 'força padrão'], ['', 'Hordas', 'tamanho padrão'], ['', 'Ouro', 'quantidade padrão'], ['', 'Cartas raras', 'chance padrão']] },
@@ -54,17 +54,25 @@ function menuSaidas() {
   f.innerHTML = caminhos.map((c, i) => `<section style="--c:${COR_PORTA(i)}"><header>${img(c.icone)}<div><b>${c.nome}</b><span>${c.lado}</span></div></header><dl>${c.linhas.map(([k, x, v]) => `<dt>${x}</dt><dd class="${k}">${v}</dd>`).join('')}</dl><p>${c.ideia}</p></section>`).join('');
   const b = document.createElement('button'), nota = document.createElement('p'); nota.className = 'nota'; nota.textContent = `A escolha vale só para o próximo andar. Para escolher, ande até ${escada ? 'a escada' : 'o portal'}.`; b.className = 'volta'; b.textContent = 'Entendi'; b.onclick = sair; box.append(f, nota, b); opts = [{ f: sair }];
 }
+// Além do Eclipse: os dois portais trazem leis e dádivas diferentes
+function menuLeis() {
+  const n = TORRE.n + 1, nasceu = performance.now(), sair = () => { if (performance.now() - nasceu > 350) resume(); }, onde = saidas[0].escada ? 'Escada' : 'Portal';
+  menu('Além do Eclipse', `Andar ${n}: ${biomaDo(n).nome}${planoAlem(n).duplo ? ', com dois chefes no fim' : ''}. Cada caminho cobra uma lei, que vale até o fim da partida, e entrega uma dádiva.`, [], 'saidas'); const f = document.createElement('div'); f.className = 'caminhos';
+  f.innerHTML = saidas.map((q, i) => { const l = REGRAS[q.lei], d = DADIVAS[q.dadiva]; return `<section style="--c:${COR_PORTA(i)}"><header>${img(l.icone)}<div><b>${l.nome}</b><span>${onde} ${i ? (onde == 'Portal' ? 'vermelho' : 'vermelha') + ', à direita' : 'azul, à esquerda'}</span></div></header><dl><dt>Lei</dt><dd class="ruim">${l.desc}</dd><dt>Dádiva: ${d.nome}</dt><dd class="bom">${d.desc}</dd></dl></section>`; }).join('');
+  const b = document.createElement('button'), nota = document.createElement('p'); nota.className = 'nota'; nota.textContent = `Os dois curam 20% da sua vida. Para escolher, ande até ${onde == 'Portal' ? 'o portal' : 'a escada'}.`; b.className = 'volta'; b.textContent = 'Entendi'; b.onclick = sair; box.append(f, nota, b); opts = [{ f: sair }];
+}
 // --- pausa, mapa e resumo da build ---
 function resumoBuild() { const linhas = magiasAtivas().map(e => { const m = MAGIAS[e], r = Object.entries(P.ramos[e]).filter(([, v]) => v).map(([k, v]) => `${m.ramos[k].nome} ${v}/4`); return `<li>${img(e)}<div><b style="color:${m.cor}">${m.nome} ${P.magia[e]}${P.afin == e ? ' · inicial' : ''}</b><span>${habilidadesDe(e).map(h => h.nome).join(', ')}${r.length ? '. ' + r.join(', ') : ''}</span><div class="habs">${HABILIDADES[e].map((h, i) => i < P.magia[e] ? img(h.arte, h.nome) : '<i></i>').join('')}</div></div></li>`; }).join('');
   const rel = P.rel.map(k => `<li>${img(RELIQUIAS[k].icone)}<div><b style="color:${RARIDADES[RELIQUIAS[k].rar].cor}">${RELIQUIAS[k].nome}</b><span>${RELIQUIAS[k].desc}</span></div></li>`).join('');
-  return `<h2>Magias</h2><ul class="lista">${linhas}</ul>${magiasNovas().length ? `<p class="nota">Ainda pode aprender: ${magiasNovas().map(e => MAGIAS[e].nome).join(', ')}.</p>` : ''}${rel ? `<h2>Relíquias</h2><ul class="lista">${rel}</ul>` : ''}`; }
+  const leis = leisAtivas().map(([id, v]) => `<li>${img(REGRAS[id].icone)}<div><b style="color:#ff9db0">${REGRAS[id].nome}${v > 1 ? ' x' + v : ''}</b><span>${REGRAS[id].desc}</span></div></li>`).join('');
+  return `${leis ? `<h2>Leis do eclipse</h2><ul class="lista">${leis}</ul>` : ''}<h2>Magias</h2><ul class="lista">${linhas}</ul>${magiasNovas().length ? `<p class="nota">Ainda pode aprender: ${magiasNovas().map(e => MAGIAS[e].nome).join(', ')}.</p>` : ''}${rel ? `<h2>Relíquias</h2><ul class="lista">${rel}</ul>` : ''}`; }
 function pausar() { if (paused || !P || P.morto || tr || troca || cena != 'jogo') return; menu('Pausa', '', [{ n: 'Continuar', d: 'Voltar à torre', f: resume }, { n: 'Configurações', d: 'Som, imagem e números de dano', f: () => configurar(() => { paused = false; pausar(); }) }, { n: 'Sair para o menu', d: 'Você continua depois, do começo deste andar', f: titulo }, { n: 'Desistir', d: 'Encerra a partida e guarda os fragmentos', f: () => { encerrarPartida(false); titulo(); } }], 'pausa'); const d = document.createElement('div'); d.innerHTML = resumoBuild(); box.appendChild(d); }
 function abrirMapa() { if (paused || !P || tr || troca) return; menu('Mapa', `Andar ${TORRE.n}: ${BIOMAS[TORRE.b].nome}`, [{ n: 'Fechar', d: '', f: resume }], 'mapa'); const c = document.createElement('canvas'); box.insertBefore(c, box.lastChild); desenharMapa(c, 44, true); const leg = document.createElement('div'); leg.className = 'legenda'; leg.innerHTML = Object.values(TIPOS_SALA).filter(q => q.nome != 'Sala secreta').map(q => `<span>${img(q.icone)} ${q.nome}</span>`).join(''); box.insertBefore(leg, box.lastChild); }
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((k == 'escape' || k == 'p') && !e.repeat) { if (!paused) pausar(); else if (ov.className == 'pausa' || ov.className == 'mapa') resume(); else { const v = box.querySelector('.volta'); if (v) v.click(); } } });
 function resumoFim(venceu) { const q = encerrarPartida(venceu), min = Math.floor(t / 60), seg = String(Math.floor(t % 60)).padStart(2, '0'); return `<div class="placar"><div><b>${TORRE.n}</b>andar${q.recorde ? ' (recorde)' : ''}</div><div><b>${P.abates}</b>inimigos</div><div><b>${P.lv}</b>nível</div><div><b>${min}:${seg}</b>tempo</div><div><b>+${q.frag}</b>fragmentos</div></div>${q.novas.map(k => `<div class="nova">Conquista: ${CONQUISTAS[k].nome}. Nova relíquia liberada: ${Object.values(RELIQUIAS).filter(r => r.trava == k).map(r => r.nome).join(', ')}.</div>`).join('')}${q.subiu ? `<div class="nova">Novo desafio liberado: Ascensão ${META.asc}.</div>` : ''}`; }
-const fimOpcoes = () => [{ n: 'Tentar de novo', d: 'Nova torre, novas escolhas', f: escolher }, { n: 'Santuário', d: `Gastar fragmentos (${META.frag})`, f: menuSantuario }, { n: 'Menu inicial', d: '', f: titulo }];
-function menuDerrota() { menu('A torre venceu', resumoFim(false), fimOpcoes(), 'fim'); }
-function menuVitoria() { const r = resumoFim(true); menu('O eclipse terminou', r, [{ n: 'Continuar subindo', d: 'A torre segue, cada vez mais difícil', f: () => { resume(); abrirSaidas(); } }, ...fimOpcoes()], 'fim'); }
+const fimOpcoes = () => [{ n: 'Tentar de novo', d: 'Nova torre, novas escolhas', f: escolher }, { n: 'Santuário', d: `Gastar fragmentos (${META.frag})`, f: menuSantuario }, { n: 'Ranking', d: temConta() ? 'Veja quem chegou mais longe' : 'Escolha seu nome e entre no placar', f: () => menuRanking() }, { n: 'Menu inicial', d: '', f: titulo }];
+function menuDerrota() { menu(alemDoEclipse() ? 'O eclipse engoliu você' : 'A torre venceu', resumoFim(false), fimOpcoes(), 'fim'); mostrarLugar('torre'); }
+function menuVitoria() { const r = resumoFim(true); menu('O eclipse terminou', r, [{ n: 'Ir Além do Eclipse', d: 'Torre infinita: cada portal traz uma lei e uma dádiva', f: irAlem }, ...fimOpcoes()], 'fim'); }
 // --- santuário: progressão permanente ---
 function menuSantuario() {
   menu('Santuário', `Você tem <b class="frag">${META.frag}</b> fragmentos. Cada partida rende mais alguns.`, [], 'santuario'); const l = document.createElement('div'); l.className = 'grade'; box.appendChild(l);
@@ -77,10 +85,10 @@ function titulo() { cena = 'titulo'; limparTransicao(); filaMenus.length = 0; no
   props = TORRE.atual.props = props.filter(q => Math.abs(q.x) > 150 || q.y < -120);   // nada na frente do mago
   menu('Dark Ascension', 'Suba a torre. Derrube o eclipse.', [], 'inicio'); const nav = document.createElement('nav'), d = RUN.dados;
   const bt = (classe, icone, nome, detalhe, f) => { const b = document.createElement('button'); b.className = classe; b.innerHTML = `${img(icone)}<div><b>${nome}</b>${detalhe ? `<span>${detalhe}</span>` : ''}</div>`; b.onclick = f; nav.appendChild(b); };
-  if (d) bt('principal', d.P.afin, 'Continuar', `Andar ${d.n}, ${biomaDo(d.n).nome} · Nível ${d.P.lv}`, continuar); else bt('principal', 'espada', 'Jogar', 'Escolha sua primeira magia', escolher);
-  if (d) bt('menor', 'espada', 'Novo jogo', '', escolher); bt('menor', 'coroa', 'Desafios', 'Corrida e Dia', menuDesafios); bt('menor', 'prisma', 'Santuário', `${META.frag} ${META.frag == 1 ? 'fragmento' : 'fragmentos'}`, menuSantuario); bt('menor', 'tempo', 'Configurações', '', () => configurar(titulo)); nav.className = d ? 'duplas' : 'tres';
+  if (d) bt('principal', d.P.afin, 'Continuar', `Andar ${d.n}, ${biomaDo(d.n, d.P).nome} · Nível ${d.P.lv}`, continuar); else bt('principal', 'espada', 'Jogar', 'Escolha sua primeira magia', escolher);
+  if (d) bt('menor', 'espada', 'Novo jogo', '', escolher); bt('menor', 'coroa', 'Desafios', 'Corrida e Dia', menuDesafios); bt('menor', 'trofeu', 'Ranking', 'Os melhores', () => menuRanking()); bt('menor', 'amigos', 'Amigos', temConta() ? '' : 'Crie seu nome', () => menuAmigos()); bt('menor', 'prisma', 'Santuário', `${META.frag} ${META.frag == 1 ? 'fragmento' : 'fragmentos'}`, menuSantuario); bt('menor', 'tempo', 'Configurações', '', () => configurar(titulo)); nav.className = d ? 'duplas' : 'tres';
   if (META.partidas) { const p = document.createElement('div'); p.className = 'marcas'; p.innerHTML = [['bota', META.melhor, 'melhor andar'], ['coroa', META.vitorias, META.vitorias == 1 ? 'vitória' : 'vitórias'], ['caveira', META.abates, 'derrotados']].map(([i, v, n]) => `<div>${img(i)}<b>${v.toLocaleString('pt-BR')}</b><span>${n}</span></div>`).join(''); box.appendChild(p); }
-  box.appendChild(nav); aplicarNuvem(); }
+  box.appendChild(nav); aplicarNuvem(); avisarRede(); }
 let ascEscolhida = 0;
 // novo jogo: o mago entra na torre sem magia nenhuma, e este cartão é a primeira aquisição
 function escolher(modo) {

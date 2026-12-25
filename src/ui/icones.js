@@ -17,6 +17,8 @@ const ICONES = {
   escudo: ['.aaaaaaaa.', '.abbbbbba.', '.abbccbba.', '.abccccba.', '.abbccbba.', '.abbccbba.', '..abbbba..', '...abba...', '....aa....', '..........'],
   chama: ['....a.....', '...aa.....', '...aba....', '..abba.a..', '..abbbaa..', '.abbcbba..', '.abccbba..', '..abcba...', '.dddddddd.', '..d.dd.d..'],
   coroa: ['..........', 'a...aa...a', 'aa..aa..aa', 'aba.aa.aba', 'abbaaaabba', 'abbbbbbbba', 'acbbccbbca', 'aaaaaaaaaa', '..........', '..........'],
+  trofeu: ['.aaaaaaaa.', 'b.abbbba.b', 'b.abccba.b', '.babccbab.', '..abccba..', '...abba...', '....aa....', '....aa....', '...dddd...', '..dddddd..'],
+  amigos: ['..aa......', '.aaaa.bb..', '.aaaabbbb.', '..aa.bbbb.', '......bb..', '.aaaa.....', 'aaaaabbbb.', 'aaaaabbbbb', 'aaaaabbbbb', '..........'],
   elo: ['.aaa......', 'a...a.....', 'a...a.....', '.aaaab....', '...abbb...', '....baaaa.', '.....a...a', '.....a...a', '......aaa.', '..........'],
   folha: ['.......aa.', '.....aaaa.', '...aabaaa.', '..aabaaaa.', '.aabaaaa..', '.abaaaaa..', '.baaaaa...', 'bbaaa.....', 'b.........', '..........'],
   bau: ['..........', '..aaaaaa..', '.abbbbbba.', 'abbbbbbbba', 'aaaaccaaaa', 'abbbccbbba', 'abbbbbbbba', 'abbbbbbbba', 'aaaaaaaaaa', '..........'],
@@ -26,7 +28,7 @@ const ICONES = {
 const CORES_ICONE = {
   raio: ['#3f9bff', '#e2fbff'], fogo: ['#e8480f', '#ff9a2e', '#ffe890'], gelo: ['#6fd8ff', '#c8f2ff', '#ffffff'], veneno: ['#e59af0', '#ffffff', '#2c1036'], espada: ['#8d86a8', '#e4e0f4', '#b8893a', '#7a4a2a'], tempo: ['#8d86a8', '#ffd76a', '#b8893a'],
   olho: ['#8d5cc8', '#efe6ff', '#2ff0e0'], area: ['#5aa8ff', '#9fd0ff', '#ffffff'], coracao: ['#d63a55', '#ffb0bd'], bota: ['#a8743f', '#d6a368', '#5a3a22'], prisma: ['#8d5cc8', '#5aa8ff', '#ffffff'], moeda: ['#b8791c', '#ffd23c', '#fff0a8'],
-  livro: ['#5a2d7a', '#7a4bb0', '#e8b84a', '#e8dcc0'], caveira: ['#d8d3cf', '#ffffff', '#1c1626'], escudo: ['#4a62a8', '#7a9ae0', '#e4ecff'], chama: ['#e8480f', '#ff9a2e', '#ffe890', '#6a4426'], coroa: ['#b8791c', '#ffd23c', '#d63a55'], elo: ['#8a7f96', '#b9b3c9'],
+  livro: ['#5a2d7a', '#7a4bb0', '#e8b84a', '#e8dcc0'], caveira: ['#d8d3cf', '#ffffff', '#1c1626'], escudo: ['#4a62a8', '#7a9ae0', '#e4ecff'], chama: ['#e8480f', '#ff9a2e', '#ffe890', '#6a4426'], coroa: ['#b8791c', '#ffd23c', '#d63a55'], trofeu: ['#b8791c', '#ffd23c', '#fff6c8', '#6a4426'], amigos: ['#2ff0e0', '#c06bff'], elo: ['#8a7f96', '#b9b3c9'],
   folha: ['#4f9a4a', '#b6ff8c'], bau: ['#5a3a22', '#96643a', '#ffd23c'], interroga: ['#c79bff'], cadeado: ['#8d86a8', '#b8791c', '#2a1c08'],
 };
 function icone(c, nome, x = 0, y = 0, esc = 1, cor) { const m = ICONES[nome] || ICONES.interroga, p = CORES_ICONE[nome] || ['#fff']; m.forEach((l, j) => [...l].forEach((ch, i) => { if (ch == '.') return; c.fillStyle = cor || p['abcd'.indexOf(ch)] || p[0]; c.fillRect(x + i * esc, y + j * esc, esc, esc); })); }

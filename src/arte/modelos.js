@@ -169,7 +169,7 @@ morcegoGelo:['morcego',{pele:['#c4d8e8','#dceaf4'],memb:['#6a9cc8','#7cb0dc'],os
 cultista:['mago',{capa:['#4a0f24','#5a162e','#3a0a1a'],borda:['#c8a04a','#dcb45c'],luz:['*#ff4a6a']}],fantasmaProfano:['fantasma',{claro:['~#f0c8d8','~#ffe0ea'],gel:['~#a02f6a','~#b83c7c','~#8a2458']}],morcegoDemonio:['morcego',{pele:['#6a1a24','#7e222e'],memb:['#2a1018','#381620'],osso:['#c8a04a'],olho:'*#ffd23c'}],
 esqueletoProfano:['esqueleto',{osso:['#b8a8a0','#ccbcb4'],luz:['*#ff4a6a'],armadura:['#4a0f24','#5a162e']}],ogroDemonio:['ogro',{pele:mancha(['#8a2230','#9c2a3a','#741a26'],['#4a1018','*#ff7a3d'],.7,4),pano:['#2a1a2e','#38243c'],clava:['#3a3040','#c8a04a'],luz:['*#ffd23c']}],golemProfano:['golem',{pedra:['#4a3a54','#584664','#3c2e44'],luz:['*#ff4a8a'],musgo:['#c8a04a','#a8843a']}]};
 const REIS=new Set(['carcereiro','leviata','ignis','serafim','raiz','arquivista','malakor','vaelgor','observador','solar','lunar','eclipse']);
-for(const b of BIOMAS)for(const n of ['coluna','pilar','muro','estatua'])VAR[n+'@'+b.id]=[n,{pedra:b.parede,brilho:'*'+b.brilho}];
+for(const b of BIOMAS.slice(0,N_BIOMAS))for(const n of ['coluna','pilar','muro','estatua'])VAR[n+'@'+b.id]=[n,{pedra:b.parede,brilho:'*'+b.brilho}];
 const memo={};
 function pega(id){if(memo[id])return memo[id];const v=VAR[id],m=id=='heroi'?heroi():M_[v?v[0]:id](v?v[1]:{});m.id=id;m.tipo=v?v[0]:id;
 if(REIS.has(id)){let c=m.partes.find(p=>p.n=='cab')||m.partes.find(p=>p.n=='corpo'),y=-99;for(const k of c.d.keys()){const q=k.split(',');if(Math.abs(q[0])<=3&&+q[1]>y)y=+q[1]}

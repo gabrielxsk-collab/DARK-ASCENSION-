@@ -4,11 +4,11 @@ const avisar = (o, n) => fx.push({ x: o.x, y: o.y - o.r - 30, c: '#ffd76a', t: 1
 // o chefe aparece do lado oposto à porta, mas perto o bastante para ser visto
 const lugarChefe = () => { const d = Math.hypot(P.x, P.y) || 1, k = Math.min(d, 460); return { x: P.x - P.x / d * k, y: P.y - P.y / d * k }; };
 // vida de um chefe comum neste andar, antes da força própria de cada um
-const vidaDeChefe = () => CONFIG.chefe.vidaBase * Math.pow(CONFIG.chefe.vidaAndar, TORRE.n - 1) * aliviar('chefe') * regra('chefe') * (P.modo == 'corrida' ? CONFIG.desafios.corrida.vida[TORRE.n - 1] : 1) * (P.dif ? CONFIG.dificil.vida : 1) * (1 + P.asc * CONFIG.ascensao.vida);
-function invocarChefe(id) {
+const vidaDeChefe = () => CONFIG.chefe.vidaBase * crescer(CONFIG.chefe.vidaAndar, TORRE.n, CONFIG.alem.chefe) * aliviar('chefe') * regra('chefe') * (P.modo == 'corrida' ? CONFIG.desafios.corrida.vida[TORRE.n - 1] : 1) * (P.dif ? CONFIG.dificil.vida : 1) * (1 + P.asc * CONFIG.ascensao.vida);
+function invocarChefe(id, parte = 1) {
   const c = CHEFES[id], n = TORRE.n, dif = P.dif ? CONFIG.dificil : { vida: 1, dano: 1 }, a = CONFIG.ascensao;
-  const ev = CONFIG.eventos, coroa = P.coroa ? ev.coroa : { vida: 1, dano: 1 }, hp = coroa.vida * (P.dica ? ev.dica.vida : 1) * vidaDeChefe() * c.forca;
-  const o = { boss: true, id, nome: c.nome, visual: c.visual, ...lugarChefe(), r: c.r, v: c.v, hp, max: hp, dm: coroa.dano * (CONFIG.chefe.dano + (n - 1) * CONFIG.chefe.danoAndar) * regra('dano') * (P.modo == 'corrida' ? CONFIG.desafios.corrida.dano[n - 1] : 1) * dif.dano * (1 + P.asc * a.dano), xp: 14 * (1 + n * CONFIG.escala.xp), res: { ...c.res }, faz: [], hab: golpesDoChefe(id), ia: null, clones: 0, furia: c.furia,
+  const ev = CONFIG.eventos, coroa = P.coroa ? ev.coroa : { vida: 1, dano: 1 }, hp = coroa.vida * (P.dica ? ev.dica.vida : 1) * vidaDeChefe() * c.forca * parte;
+  const o = { boss: true, id, nome: c.nome, visual: c.visual, ...lugarChefe(), r: c.r, v: c.v, hp, max: hp, dm: coroa.dano * (CONFIG.chefe.dano + (n - 1) * CONFIG.chefe.danoAndar) * danoAlem() * regra('dano') * (P.modo == 'corrida' ? CONFIG.desafios.corrida.dano[n - 1] : 1) * dif.dano * (1 + P.asc * a.dano), xp: 14 * (1 + n * CONFIG.escala.xp), res: { ...c.res }, faz: [], hab: golpesDoChefe(id), ia: null, clones: 0, furia: c.furia,
     st: {}, stun: 0, fl: 0, fase: 1, fases: id == 'soberano' ? 3 : 2, prep: 0, dash: 0, surge: 1.4, rotulo: id == 'vaelgor' ? 'Montado' : id == 'soberano' ? 'Forma Solar' : '' };
   if (id == 'soberano') o.piso = hp * .66; o.ia = novaIA(o, 2.6); en.push(o); tocar('chefe'); return o;
 }

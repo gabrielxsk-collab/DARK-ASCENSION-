@@ -21,4 +21,4 @@ const BIOMAS = [
     inimigos: [['mago', 4, 'cultista', 'Cultista', { veneno: .2 }], ['fantasma', 3, 'fantasmaProfano', 'Alma Profanada', { gelo: .3 }], ['morcego', 4, 'morcegoDemonio', 'Diabrete', { fogo: .4 }], ['esqueleto', 3, 'esqueletoProfano', 'Acólito Morto', {}]],
     extra: [['ogro', 3, 'ogroDemonio', 'Demônio', { fogo: .5, gelo: -.2 }], ['golem', 2, 'golemProfano', 'Gárgula', { raio: -.2 }], ['slimeM', 2]], guardiao: 'arquivista', chefe: 'soberano' },
 ];
-const biomaDo = n => P && P.biomas ? BIOMAS[P.biomas[(n - 1) % P.biomas.length]] : BIOMAS[Math.floor((n - 1) / 2) % BIOMAS.length];
+const biomaDo = (n, p = P) => p && p.biomas ? BIOMAS[p.biomas[(n - 1) % p.biomas.length]] : alemDoEclipse(n, p) ? BIOMAS[planoAlem(n, p).b] : BIOMAS[Math.floor((n - 1) / 2) % N_BIOMAS];

@@ -14,11 +14,11 @@ const tetoVivos = () => { const h = CONFIG.horda, t_ = Math.min(tetoAparelho(), 
 function limparHorda() { TORRE.ondas = 0; TORRE.onda = 0; TORRE.totalOndas = 0; TORRE.fila = []; TORRE.tamOnda = 0; TORRE.espera = 0; TORRE.pausaP = 0; TORRE.furia = 1; TORRE.reforco = null; TORRE.mortos = 0; TORRE.previsto = 0; }
 function prepararHorda(s) {
   const h = CONFIG.horda, elite = s.tipo == 'elite', pequena = S < 600; limparHorda();
-  TORRE.totalOndas = TORRE.ondas = pequena ? 2 : Math.min(h.ondasMax, Math.floor(h.ondas + (TORRE.n - 1) * h.ondaAndar + Math.random() * .8)) + (elite ? h.salaElite.ondas : 0); TORRE.espera = 1.1;
+  TORRE.totalOndas = TORRE.ondas = pequena ? 2 : Math.min(h.ondasMax, Math.floor(h.ondas + (andarHorda() - 1) * h.ondaAndar + Math.random() * .8)) + (elite ? h.salaElite.ondas : 0); TORRE.espera = 1.1;
   // o plano inteiro nasce aqui, para a barra da horda saber o total
   const tipos = Object.keys(COMPOSICOES).filter(c => TORRE.n > 1 || c != 'muralha' && c != 'artilharia'); let antes = null; TORRE.plano = Array.from({ length: TORRE.ondas }, (_, i) => { const c = antes = i ? rnd(tipos.filter(q => q != antes)) : 'invasao'; return { c, n: tamanhoOnda(s, COMPOSICOES[c], i) }; }); TORRE.previsto = TORRE.plano.reduce((a, q) => a + q.n, 0);
 }
-function tamanhoOnda(s, c, i) { const h = CONFIG.horda; return Math.max(4, Math.round((h.base + (TORRE.n - 1) * h.andar + Math.random() * h.sorteio) * c.tam * (1 + i * h.crescer) * aliviar('quantos') * (s.tipo == 'elite' ? h.salaElite.tamanho : 1) * (P.dif ? h.dificil : 1) * regra('horda') * (1 + P.asc * h.ascensao) * (S < 600 ? .5 : 1))); }
+function tamanhoOnda(s, c, i) { const h = CONFIG.horda; return Math.max(4, Math.round((h.base + (andarHorda() - 1) * h.andar + Math.random() * h.sorteio) * c.tam * (1 + i * h.crescer) * aliviar('quantos') * (s.tipo == 'elite' ? h.salaElite.tamanho : 1) * (P.dif ? h.dificil : 1) * regra('horda') * (1 + P.asc * h.ascensao) * (S < 600 ? .5 : 1))); }
 function chamarOnda(s) {
   const { c, n } = TORRE.plano[TORRE.onda], comp = COMPOSICOES[c], h = CONFIG.horda; TORRE.onda++; TORRE.ondas--; TORRE.tamOnda = n; TORRE.espera = Math.max(h.esperaMin, h.espera - TORRE.n * .4);
   const frentes = Array.from({ length: comp.frentes }, ((a) => (_, i) => a + i * TAU / comp.frentes + entre(-.35, .35))(Math.random() * TAU)), ultima = !TORRE.ondas;

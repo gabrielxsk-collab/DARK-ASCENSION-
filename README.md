@@ -1,6 +1,6 @@
 # Dark Ascension
 
-Roguelike de ação em 3D voxel e pixel art. O mago começa sem magia nenhuma: aprenda a primeira em um cartão, suba uma torre de dez andares, sobreviva às hordas e monte seu poder com cartas e relíquias. Funciona no computador e no celular.
+Roguelike de ação em 3D voxel e pixel art. O mago começa sem magia nenhuma: aprenda a primeira em um cartão, suba uma torre de dez andares, sobreviva às hordas e monte seu poder com cartas e relíquias. Depois do andar 10 começa o Além do Eclipse, que não tem fim, e o ranking mostra quem foi mais longe. Funciona no computador e no celular.
 
 **Controles:** ande com WASD, setas ou o analógico na tela. As magias disparam sozinhas. Esquive com Espaço ou o botão Esquiva.
 
@@ -52,6 +52,8 @@ git push
 | Eventos (textos e escolhas) e seus números | `src/dados/eventos.js` e `CONFIG.eventos` |
 | Objetivos de sala (chance, tempo, vida, prêmio) | `CONFIG.objetivos` em `src/dados/config.js` e `src/sistemas/objetivos.js` |
 | Desafios da Torre (Corrida dos Chefes e Desafio do Dia) | `CONFIG.desafios`, `src/dados/desafios.js` e `src/sistemas/desafios.js` |
+| Além do Eclipse (andares 11 em diante, leis e dádivas) | `CONFIG.alem`, `src/dados/alem.js` e `src/sistemas/alem.js` |
+| Ranking, nome do jogador e amigos | `src/sistemas/rede.js` e `src/ui/menus_rede.js`; tabelas e funções do Supabase em `banco/` |
 | Tela cheia e tamanho da tela | `src/ui/tela.js` |
 | Golpes de cada monstro (tempo de aviso, área, dano, versão de elite) | `src/dados/golpes.js` |
 | Golpes exclusivos de cada chefe, por fase | `src/dados/golpes_chefes.js` |
