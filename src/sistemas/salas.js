@@ -5,7 +5,7 @@ function iniciarAndar(n) {
   TORRE.n = n; TORRE.b = BIOMAS.indexOf(biomaDo(n)); TORRE.salas = gerarAndar(n); for (const s of TORRE.salas.values()) mobiliar(s, BIOMAS[TORRE.b]); saidas = null; troca = null; aliado = null; entrarSala(TORRE.salas.get('0,0')); if (cena == 'jogo') { salvarRun(); eventosDoAndar(); }
 }
 function entrarSala(s, dir) {
-  TORRE.atual = s; limparHorda(); S = s.S; en = []; pr = []; hz = []; gems = []; zonas = []; marcas = []; ondas = []; ataques = []; fx = []; agenda.length = 0; nevoa = 0; vento = null; props = s.props; arm = s.arm; objetos = s.objetos; saidas = s.saidas || null;
+  TORRE.atual = s; objetivo = null; limparHorda(); S = s.S; en = []; pr = []; hz = []; gems = []; zonas = []; marcas = []; ondas = []; ataques = []; fx = []; agenda.length = 0; nevoa = 0; vento = null; props = s.props; arm = s.arm; objetos = s.objetos; saidas = s.saidas || null;
   P.preso = P.lento = P.silencio = P.solto = 0; P.praga = null; P.vx = P.vy = 0; P.pulo = 0; P.intang = .6; P.dorSala = false; s.visitada = s.vista = true;
   if (dir) { const d = DIRS[dir]; P.x = -d[0] * (S - 55); P.y = -d[1] * (S - 55); } else { P.x = 0; P.y = 40; }
   montarPortas(); montarNavegacao(); salaVersao++;
@@ -14,17 +14,17 @@ function entrarSala(s, dir) {
 }
 function montarPortas() { const s = TORRE.atual; TORRE.portas = Object.keys(s.viz).map(dir => { const d = DIRS[dir]; return { dir, x: d[0] * S, y: d[1] * S, para: TORRE.salas.get(s.viz[dir]), secreta: !!s.secretas[dir] }; }); }
 const trancada = () => !TORRE.atual.limpa;
-function comecarLuta(s) { if (s.tipo == 'chefe' || s.tipo == 'guardiao') { invocarChefe(BIOMAS[TORRE.b][s.tipo]); prepararReforcos(); } else prepararHorda(s); }
+function comecarLuta(s) { if (s.tipo == 'chefe' || s.tipo == 'guardiao') { invocarChefe(BIOMAS[TORRE.b][s.tipo]); prepararReforcos(); } else if (s.objetivo) comecarObjetivo(s); else prepararHorda(s); }
 function desafio() { const s = TORRE.atual; s.limpa = false; s.desafio = true; s.tipoAntigo = s.tipo; s.tipo = 'elite'; prepararHorda(s); }
-function salaVencida(s) {
+function salaVencida(s, premio) {
   s.limpa = true; hz = []; marcas = []; ataques = []; tocar('porta'); soltarItem('ouro', P.x + 30, P.y, CONFIG.ouro.sala); if (s.desafio) s.tipo = s.tipoAntigo;
   if (!P.dorSala) { soltarItem('ouro', P.x - 30, P.y, 5); texto(P, 'Sala perfeita', '#ffd76a', 1.4); }
-  if (s.tipo == 'elite' || s.desafio) criarBau(s.desafio ? { rel: 2 } : { cartas: 1 }); else if (Math.random() < .35) criarBau({ simples: 1 });
+  if (s.tipo == 'elite' || s.desafio) criarBau(s.desafio ? { rel: 2 } : { cartas: 1 }); else if (premio || Math.random() < .35) criarBau({ simples: 1 });
 }
 function criarBau(op) { const [x, y] = pontoPerto(90, 190, 40); objetos.push({ tipo: 'bau', x, y, r: 40, ...op }); }
 function passoSala(dt) {
   const s = TORRE.atual;
-  if (!s.limpa) { passoHorda(s, dt); if (hordaVencida() && s.tipo != 'chefe' && s.tipo != 'guardiao') salaVencida(s); }
+  if (!s.limpa) { passoHorda(s, dt); if (emObjetivo()) passoObjetivo(dt); else if (hordaVencida() && s.tipo != 'chefe' && s.tipo != 'guardiao') salaVencida(s); }
   for (const o of objetos) { const d = dist(o, P); if (d > o.r + 24) o.longe = true; if (d < o.r && o.longe !== false && !o.usado && s.limpa && P.pulo <= 0) { o.longe = false; usarObjeto(o); break; } }
   for (const p of TORRE.portas) {
     const d = DIRS[p.dir], lado = Math.abs(d[0] ? P.y - p.y : P.x - p.x), fundo = d[0] ? S - P.x * d[0] : S - P.y * d[1]; if (lado > 44) continue;

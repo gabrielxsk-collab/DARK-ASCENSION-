@@ -28,6 +28,7 @@
     "sistemas/mapa",
     "sistemas/horda",
     "sistemas/acasos",
+    "sistemas/objetivos",
     "sistemas/salas",
     "sistemas/jogador",
     "sistemas/progressao",

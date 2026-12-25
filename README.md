@@ -49,6 +49,8 @@ git push
 | --- | --- |
 | Multiplicadores gerais de dano, recarga, alcance, duração e quantidade de tiros dos inimigos | `CONFIG.golpes` em `src/dados/config.js` |
 | Reações do chão, corpos lançados, estilhaços e contágio | `CONFIG.combate` em `src/dados/config.js` |
+| Eventos (textos e escolhas) e seus números | `src/dados/eventos.js` e `CONFIG.eventos` |
+| Objetivos de sala (chance, tempo, vida, prêmio) | `CONFIG.objetivos` em `src/dados/config.js` e `src/sistemas/objetivos.js` |
 | Golpes de cada monstro (tempo de aviso, área, dano, versão de elite) | `src/dados/golpes.js` |
 | Golpes exclusivos de cada chefe, por fase | `src/dados/golpes_chefes.js` |
 | O que cada golpe faz | `src/sistemas/golpes.js` e `src/sistemas/golpes_chefes.js` |

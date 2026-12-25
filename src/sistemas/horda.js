@@ -24,7 +24,7 @@ function chamarOnda(s) {
   const frentes = Array.from({ length: comp.frentes }, ((a) => (_, i) => a + i * TAU / comp.frentes + entre(-.35, .35))(Math.random() * TAU)), ultima = !TORRE.ondas;
   const elites = s.tipo == 'elite' || s.guardada ? h.salaElite.elites + (TORRE.n / 4 | 0) : ultima ? h.capitao : 0; let falta = n, f = 0;
   while (falta > 0) { const q = Math.min(falta, Math.round(entre(...h.pelotao))); TORRE.fila.push({ ang: frentes[f++ % frentes.length], q, comp, borda: Math.random() < .4, elite: f <= elites }); falta -= q; }
-  avisoTela(TORRE.totalOndas > 1 ? `Onda ${TORRE.onda}: ${comp.nome}` : comp.nome); tocar('aviso');
+  if (!emObjetivo()) avisoTela(TORRE.totalOndas > 1 ? `Onda ${TORRE.onda}: ${comp.nome}` : comp.nome); tocar('aviso');
 }
 function sortearLinha(lista, comp) { const l = lista.filter(q => comp[classeDe(q[0])] > 0), quais = l.length ? l : lista; return sortearPeso(quais, q => q[1] * (comp[classeDe(q[0])] || 1)); }
 // um pelotão entra junto, espalhado em volta do seu ponto

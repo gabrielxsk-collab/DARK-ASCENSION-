@@ -71,6 +71,7 @@ function mobiliar(s, b) {
   for (let i = 0; i < nPer; i++) for (let k = 0; k < 20; k++) { const tipo = rnd(b.perigos), r = { lodo: 66, silencio: 62, balista: 18, fenda: 24, escorrega: 95 }[tipo] || 42, x = entre(-R + 60, R - 60), y = entre(-R + 60, R - 60); if (livre(x, y, r * .5) && !s.props.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r) && !s.arm.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r + 40)) { s.arm.push({ tipo, x, y, f: Math.random() * 4, cd: entre(1, 3), r }); break; } }
   if (s.arm.filter(a => a.tipo == 'fenda').length == 1) s.arm = s.arm.filter(a => a.tipo != 'fenda');
   s.clima = luta && b.clima && Math.random() < .55 ? b.clima : null;
+  const co = CONFIG.objetivos; if (s.tipo == 'combate' && !(TORRE.n == 1 && Object.values(s.viz).includes('0,0')) && Math.random() < (TORRE.n == 1 ? co.chanceInicio : co.chance)) s.objetivo = sortearObjetivo();   // a primeira luta da partida é sempre comum
   s.objetos = []; const obj = (tipo, op = {}) => s.objetos.push({ tipo, x: 0, y: s.tipo == 'inicio' ? -120 : -60, r: 44, ...op });
   if (s.tipo == 'tesouro') obj('bau', { rel: 3 }); if (s.tipo == 'secreta') obj('bau', { rel: 3, minRar: 2, segredo: 1 }); if (s.tipo == 'loja') obj('mercador'); if (s.tipo == 'evento') obj('altar', { ev: sortearEvento() }); if (s.tipo == 'descanso') obj('fogueira');
 }

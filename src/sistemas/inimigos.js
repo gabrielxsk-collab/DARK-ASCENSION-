@@ -41,6 +41,7 @@ function passoInimigos(dtQ) {
       if (o.nv) { const d = ferir(o, s.venenoDps * .5 * o.nv * forca('veneno'), 'veneno', { dot: true }); if (grau('veneno', 'alquimia') >= 4) P.fonteCura = Math.min(1.2, (P.fonteCura || 0) + d * .04); }
       if (o.cong > 0 && grau('gelo', 'permafrost') >= 4) ferir(o, 5 * forca('gelo'), 'gelo', { dot: true }); }
     if (o.cong > 0) { o.cong -= dt; if (o.cong <= 0) descongelar(o); continue; }
+    if (o.dorme) continue; if (o.atraido) { passoAtraido(o, dt); if (o.atraido) { if (dist(o, P) < o.r + CONFIG.jogador.raio) ferirHeroi(o.dm, o); continue; } }
     const d = dist(o, P) || 1; if (d > CONFIG.horda.longe && !o.boss && !o.clone) { reaparecer(o); continue; } o.perto = d < o.r + 34; o.longe = d > 760 && !o.boss && !o.clone;
     if (o.boss) passoChefe(o, dt, d);
     if (o.stun <= 0) {
