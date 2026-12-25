@@ -3,12 +3,12 @@
 const nuvem = { doc: null, pronta: false, ocupada: false, pendente: false, chegou: null };
 function aplicarNuvem() {
   const d = nuvem.chegou; if (!d || cena != 'titulo') return; nuvem.chegou = null; const m = lerMeta(d.meta), r = validarRun(d.run); let mudou = false;
-  if (m) { const j = juntarMeta({ ...META }, m); if (JSON.stringify(j) != JSON.stringify(META)) { Object.assign(META, j); guardar(CHAVE_META, META); mudou = true; } } if (r.quando > RUN.quando) { RUN = r; guardar(CHAVE_RUN, RUN); mudou = true; }
+  if (m) { const j = juntarMeta({ ...META }, m); if (JSON.stringify(j) != JSON.stringify(META)) { Object.assign(META, j); guardar(CHAVE_META, META); mudou = true; } } if (d.des) { const j = juntarDes(DES, lerDes(d.des)); if (JSON.stringify(j) != JSON.stringify(DES)) { DES = j; guardar(CHAVE_DES, DES); mudou = true; } } if (r.quando > RUN.quando) { RUN = r; guardar(CHAVE_RUN, RUN); mudou = true; }
   if (mudou && ov.className == 'inicio') titulo();
 }
 async function enviarNuvem() {
   if (!nuvem.pronta) return; if (nuvem.ocupada) { nuvem.pendente = true; return; } nuvem.ocupada = true;
-  try { await nuvem.doc.set({ save: JSON.stringify({ meta: META, run: RUN }) }); } catch (e) { console.warn('Progresso não enviado:', e.message); }
+  try { await nuvem.doc.set({ save: JSON.stringify({ meta: META, run: RUN, des: DES }) }); } catch (e) { console.warn('Progresso não enviado:', e.message); }
   nuvem.ocupada = false; if (nuvem.pendente) { nuvem.pendente = false; enviarNuvem(); }
 }
 (async () => {

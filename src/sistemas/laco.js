@@ -1,7 +1,7 @@
 // ===== Laço principal: ordem de atualização dos sistemas =====
 const MORTE = 2;
 function update(dt) {
-  if (P.morto) { P.morto.t += dt; if (P.morto.t >= MORTE && !P.morto.fim) { P.morto.fim = true; menuDerrota(); } return; }
+  if (P.morto) { P.morto.t += dt; if (P.morto.t >= MORTE && !P.morto.fim) { P.morto.fim = true; if (P.modo) menuFimDesafio(false); else menuDerrota(); } return; }
   if (tr) { passoTransicao(dt); return; }
   if (troca) { passoTroca(dt); return; }
   t += dt; if (chegada && (chegada.some -= dt) <= 0) chegada = null;

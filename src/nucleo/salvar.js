@@ -21,24 +21,25 @@ if (!META.melhor) { const velho = ler('grimorio-recorde'); META.melhor = velho &
 const gravar = () => guardar(CHAVE_CFG, cfg);
 function salvarMeta() { const antes = ler(CHAVE_META); if (lerMeta(antes)) guardar(CHAVE_BAK, antes); META.quando = Date.now(); guardar(CHAVE_META, META); aoSalvar(); }
 // --- partida em andamento: salva sozinha no começo de cada andar ---
-function salvarRun() { if (!magiasAtivas().length) return; /* antes da primeira magia não há partida para guardar */ const { acao, morto, ...resto } = P; RUN = { quando: Date.now(), dados: JSON.parse(JSON.stringify({ n: TORRE.n, t, P: resto })) }; guardar(CHAVE_RUN, RUN); aoSalvar(); }
+function salvarRun() { if (!magiasAtivas().length) return; /* antes da primeira magia não há partida para guardar */ const { acao, morto, ...resto } = P; const foto = { quando: Date.now(), dados: JSON.parse(JSON.stringify({ n: TORRE.n, t, P: resto })) }; if (P.modo) { DES.runs[P.modo] = foto; salvarDes(); return; } RUN = foto; guardar(CHAVE_RUN, RUN); aoSalvar(); }
 function apagarRun() { if (!RUN.dados) return; RUN = { quando: Date.now(), dados: null }; guardar(CHAVE_RUN, RUN); aoSalvar(); }
-function carregarRun() {
-  const d = JSON.parse(JSON.stringify(RUN.dados)); novaPartida(d.P.asc); const base = P; P = { ...base, ...d.P, acao: null, morto: null, pulo: 0, preso: 0, lento: 0, silencio: 0, rel: d.P.rel.filter(k => RELIQUIAS[k]) };
+function carregarRun(r = RUN) {
+  const d = JSON.parse(JSON.stringify(r.dados)); novaPartida(d.P.asc); const base = P; P = { ...base, ...d.P, acao: null, morto: null, pulo: 0, preso: 0, lento: 0, silencio: 0, rel: d.P.rel.filter(k => RELIQUIAS[k]) };
   for (const c of ['folego', 'cansado', 'corre']) delete P[c];   // campos de versões antigas, sem uso
   for (const c of ['magia', 'ramos', 'cd', 'conta']) P[c] = { ...base[c], ...d.P[c] }; const hp = P.hp; recalcular(); P.hp = Math.max(1, Math.min(P.max, hp || P.max)); t = d.t || 0; return d.n;
 }
 // --- exportar, importar e juntar o progresso de dois aparelhos ---
 const vazio = m => !m.partidas && !m.frag && !Object.keys(m.comp).length;
 function juntarMeta(a, b) { if (vazio(a) || vazio(b)) return { ...(vazio(a) ? b : a), melhor: Math.max(a.melhor, b.melhor) }; const s = { ...(b.quando > a.quando ? b : a) }; for (const k of ['quando', 'melhor', 'partidas', 'vitorias', 'abates', 'sinergias', 'guardioes', 'asc']) s[k] = Math.max(a[k], b[k]); s.desbl = [...new Set([...a.desbl, ...b.desbl])]; return s; }
-const exportar = () => 'DA' + VERSAO_SAVE + '.' + btoa(unescape(encodeURIComponent(JSON.stringify({ meta: META, run: RUN }))));
+const exportar = () => 'DA' + VERSAO_SAVE + '.' + btoa(unescape(encodeURIComponent(JSON.stringify({ meta: META, run: RUN, des: DES }))));
 function importar(codigo) {
   const m = /^\s*DA(\d+)\.([\w+/=\s]+)$/.exec(codigo); if (!m) return 'Código inválido. Copie o texto inteiro, começando por DA.'; if (+m[1] > VERSAO_SAVE) return 'Este código é de uma versão mais nova do jogo.';
   let d; try { d = JSON.parse(decodeURIComponent(escape(atob(m[2].replace(/\s/g, ''))))); } catch (e) { return 'Código incompleto. Copie o texto inteiro.'; } const meta = lerMeta(d.meta); if (!meta) return 'Não encontrei progresso neste código.';
-  Object.assign(META, meta); salvarMeta(); RUN = { ...validarRun(d.run), quando: Date.now() }; guardar(CHAVE_RUN, RUN); return '';
+  Object.assign(META, meta); salvarMeta(); RUN = { ...validarRun(d.run), quando: Date.now() }; guardar(CHAVE_RUN, RUN); if (d.des) { DES = lerDes(d.des); salvarDes(); } return '';
 }
 // fecha a partida: soma fragmentos, recordes e conquistas; devolve o resumo
 function encerrarPartida(venceu) {
+  if (P.modo) return P.fechada || encerrarDesafio(venceu);
   apagarRun(); if (P.fechada) return P.fechada;
   const frag = Math.round((TORRE.n * 4 + P.guardioes * 8 + P.chefes * 14 + P.abates * .025 + (venceu ? 40 : 0)) * (1 + P.asc * CONFIG.ascensao.fragmentos));
   META.frag += frag; META.partidas++; META.abates += P.abates; META.sinergias += P.sinergias; META.guardioes += P.guardioes;

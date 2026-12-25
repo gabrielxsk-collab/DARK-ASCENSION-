@@ -15,8 +15,12 @@ function sortearPeso(lista, peso) { let x = Math.random() * lista.reduce((s, o) 
 function embaralhar(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 // tamanho único da interface: tudo no HUD e nos controles é múltiplo de --e
 let escalaUI = 1, fatorUI = 1; const ajustarUI = () => { escalaUI = lim(.62 + Math.min(W, H) / 1700, .92, 1.3) * fatorUI; document.documentElement.style.setProperty('--e', escalaUI.toFixed(3)); };
-function size() { const d = Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2); /* camada dos números: não precisa da resolução cheia do celular */ W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(d, 0, 0, d, 0, 0); ajustarUI(); }
-addEventListener('resize', size); size();
+// tamanho real da área visível: no iPhone, innerWidth e innerHeight às vezes ainda trazem o valor de antes do giro ou da tela cheia
+const sonda = document.createElement('div'); sonda.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'; document.body.appendChild(sonda);
+const comoApp = navigator.standalone === true || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches && !document.fullscreenElement;   // aberto pelo ícone da Tela de Início
+function areaVisivel() { const r = sonda.getBoundingClientRect(), w = Math.round(r.width) || innerWidth, h = Math.round(r.height) || innerHeight; return [w, comoApp && innerWidth == w ? Math.max(h, innerHeight) : h]; }
+function size() { const [w, h] = areaVisivel(); const d = Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2); /* camada dos números: não precisa da resolução cheia do celular */ W = w; H = h; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(d, 0, 0, d, 0, 0); ajustarUI(); }
+size();   // quem acompanha giros e tela cheia é ui/tela.js
 
 // atributos somáveis do jogador
 const ZERO = { dano: 0, cad: 0, recarga: 0, dur: 0, crit: .05, critDano: .8, area: 0, vida: 0, veloc: 0, proj: 0, regen: 0, roubo: 0, ouro: 0, sorte: 0, sinergia: 0, esquiva: 0, foco: 0 };
@@ -31,7 +35,7 @@ const aprendida = e => P.magia[e] > 0, magiasAtivas = () => ESCOLAS.filter(apren
 const aliviar = campo => CONFIG.inicio[campo][TORRE.n - 1] ?? 1;
 const tem = id => P.rel.includes(id);
 const grau = (esc, ramo) => P.ramos[esc][ramo];
-function curar(v) { if (P.semente) v *= CONFIG.eventos.semente.cura; P.hp = Math.min(P.max, P.hp + v); }
+function curar(v) { if (P.semente) v *= CONFIG.eventos.semente.cura; v *= regra('cura'); P.hp = Math.min(P.max, P.hp + v); }
 
 // o personagem nasce sem magia nenhuma: a primeira vem do cartão de escolha (ver aprender)
 function novaPartida(ascensao = 0) {

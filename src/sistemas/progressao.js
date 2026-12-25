@@ -24,9 +24,10 @@ function cartasPossiveis(minRar = 0) {
       c.push({ cat, peso: cat == 3 ? 3 : g_ ? 1.7 : .9, rar: cat == 3 ? 4 : g_ ? 3 : 2, n: nome, d: desc, tag: `${ramo.nome} ${g_ + 1}/4`, icone: e, c: m.cor, melhora: `Melhora ${HABILIDADES[e][0].nome} e a magia de ${m.nome}`, comp: [`${ramo.nome} ${g_}`, `${g_ + 1}`], ramo: 1, f: () => { P.ramos[e][r]++; } }); } }
   return c.filter(o => o.rar >= minRar);
 }
-function sortearCartas(n = 3, minRar = 0) { let c = cartasPossiveis(minRar); if (c.length < n) c = cartasPossiveis(0); const sai = []; while (sai.length < n && c.length) { const o = sortearPeso(c, q => q.peso * (q.cat == 1 ? 1 : 1.15)); sai.push(o); c = c.filter(q => q != o && !(o.ramo && q.ramo && q.icone == o.icone && q.tag == o.tag)); } return sai; }
+const sortearCartas = (n = 3, minRar = 0) => sorteio('cartas', () => tirarCartas(n, minRar)), sortearReliquias = (n, minRar = 0) => sorteio('reliquias', () => tirarReliquias(n, minRar));
+function tirarCartas(n, minRar) { let c = cartasPossiveis(minRar); if (c.length < n) c = cartasPossiveis(0); const sai = []; while (sai.length < n && c.length) { const o = sortearPeso(c, q => q.peso * (q.cat == 1 ? 1 : 1.15)); sai.push(o); c = c.filter(q => q != o && !(o.ramo && q.ramo && q.icone == o.icone && q.tag == o.tag)); } return sai; }
 function ramoAleatorio() { const l = cartasPossiveis(2).filter(c => c.ramo); if (!l.length) return null; const o = rnd(l); o.f(); return `${o.n} (${o.tag})`; }
-function sortearReliquias(n, minRar = 0) {
+function tirarReliquias(n, minRar) {
   let l = Object.keys(RELIQUIAS).filter(k => { const r = RELIQUIAS[k]; return !r.chefe && !tem(k) && serve(k) && (!r.trava || META.desbl.includes(r.trava)); }); const sai = [];
   while (sai.length < n && l.length) { const alvo = sortearRaridade(minRar), c = [0, 1, 2, 3, 4].map(d => l.filter(k => RELIQUIAS[k].rar == alvo - d || RELIQUIAS[k].rar == alvo + d && d)).find(q => q.length) || l, k = rnd(c); sai.push(k); l = l.filter(q => q != k); } return sai;
 }

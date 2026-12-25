@@ -1,7 +1,7 @@
 // ===== Criação, comportamentos e morte dos inimigos =====
 function criarInimigo(linha, x, y, op = {}) {
   const [tipo, , pele, nome, res = {}, extra] = linha, b = INIMIGOS[tipo], n = TORRE.n - 1, k = CONFIG.escala, a = CONFIG.ascensao, dif = P.dif ? CONFIG.dificil : { vida: 1, dano: 1 };
-  const o = { vez: en.length & 1, tipo, visual: pele || tipo, nome: nome || b.nome, x, y, r: b.r, v: b.v * (1 + n * k.veloc) * (P.pressa == TORRE.n ? CONFIG.eventos.pressa.inimigo : 1), hp: b.vida * k.base * Math.pow(k.vida, n) * aliviar('vida') * dif.vida * (1 + P.asc * a.vida), dm: b.dano * (1 + n * k.dano) * aliviar('dano') * dif.dano * (1 + P.asc * a.dano), xp: b.xp * (1 + n * k.xp),
+  const o = { vez: en.length & 1, tipo, visual: pele || tipo, nome: nome || b.nome, x, y, r: b.r, v: b.v * (1 + n * k.veloc) * (P.pressa == TORRE.n ? CONFIG.eventos.pressa.inimigo : 1) * regra('veloc'), hp: b.vida * k.base * Math.pow(k.vida, n) * aliviar('vida') * regra('vida') * dif.vida * (1 + P.asc * a.vida), dm: b.dano * (1 + n * k.dano) * aliviar('dano') * regra('dano') * dif.dano * (1 + P.asc * a.dano), xp: b.xp * (1 + n * k.xp),
     res: { ...res }, faz: extra ? [...b.faz, extra] : b.faz, hab: golpesDe(tipo, op.elite), ia: null, st: {}, stun: 0, fl: 0, cd: entre(1.2, 2.6), cdA: entre(.8, 2.4), cdG: entre(3, 6), prep: 0, dash: 0, surge: .75, ...op };
   if (op.elite) { const f = rnd(Object.keys(AFIXOS)); o.hp *= CONFIG.elite.vida; o.dm *= CONFIG.elite.dano; o.r *= CONFIG.elite.raio; o.xp *= 3; o.nome += ' ' + AFIXOS[f].nome; AFIXOS[f].aplica(o); }
   o.max = o.hp; en.push(o); return o;

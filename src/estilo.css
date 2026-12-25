@@ -20,10 +20,12 @@ kbd{font:700 calc(11px*var(--e))/1 'Alegreya Sans',sans-serif;color:var(--txt);t
 .nota{color:var(--mut);margin:8px 0}
 #btEsq,#stick{position:fixed;z-index:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #btEsq{right:calc(var(--sr) + var(--borda));bottom:calc(var(--sb) + var(--borda));width:calc(76px*var(--e));height:calc(76px*var(--e));margin:0;padding:0;display:grid;place-content:center;justify-items:center;gap:1px;border:2px solid #2ff0e0;border-radius:0;background:#0f0c18e6;overflow:hidden}#btEsq img{width:calc(34px*var(--e));height:calc(34px*var(--e))}#btEsq b{font-size:calc(13px*var(--e));line-height:1.1}#btEsq:active{background:#1c3440}#btEsq img,#btEsq b,#btEsq kbd{position:relative;z-index:1}#btEsq kbd{color:#2ff0e0}
-#stick{left:calc(var(--sl) + var(--borda));bottom:calc(var(--sb) + var(--borda));width:calc(120px*var(--e));height:calc(120px*var(--e));border-radius:50%;background:#0b081490;border:2px solid #5a4f7a}#stick i{position:absolute;inset:28%;border-radius:50%;background:#8d7bb8;border:2px solid #c9bce8}
+#stick{left:calc(50% - 60px*var(--e));bottom:calc(var(--sb) + var(--borda));width:calc(120px*var(--e));height:calc(120px*var(--e));border-radius:50%;background:#0b081490;border:2px solid #5a4f7a}#stick i{position:absolute;inset:28%;border-radius:50%;background:#8d7bb8;border:2px solid #c9bce8}
 body.toque #btEsq{width:calc(92px*var(--e));height:calc(92px*var(--e))}
 /* tela em pé: a barra do chefe desce e as magias sobem para não disputar espaço */
-@media(max-aspect-ratio:1/1){#prog{top:calc(var(--st) + var(--borda) + 128px*var(--e));width:min(560px,100vw - 24px)}body.comStick:not(.toque) #rodape{bottom:calc(var(--sb) + var(--borda) + 134px*var(--e))}}
+@media(max-aspect-ratio:1/1){#prog{top:calc(var(--st) + var(--borda) + 128px*var(--e));width:min(560px,100vw - 24px)}}
+/* analógico no meio: no computador, com ele sempre visível, as magias sobem */
+body.comStick:not(.toque) #rodape{bottom:calc(var(--sb) + var(--borda) + 134px*var(--e))}
 @media(min-aspect-ratio:1/1) and (max-width:700px){#prog{width:calc(100vw - 460px*var(--e))}}
 #aviso{position:fixed;left:16px;right:16px;top:26%;text-align:center;font:600 2rem/1.1 var(--tit);text-wrap:balance;color:#f0d9a0;text-shadow:0 2px 8px #000;opacity:0;pointer-events:none}#aviso.vai{animation:aviso 2.4s}@keyframes aviso{12%,70%{opacity:1}0%{opacity:0;transform:translateY(8px)}100%{opacity:0}}
 body.fora :is(#aviso,#hud,#canto,#rodape,#prog,#stick,#btEsq){display:none!important}
@@ -92,3 +94,16 @@ body.toque{--losango:min(54px*var(--e),(100vh - 262px*var(--e) - var(--st) - var
 body.toque #rodape{left:auto;right:calc(var(--sr) + var(--borda));transform:none;top:calc(var(--st) + 116px*var(--e));bottom:calc(var(--sb) + 116px*var(--e));display:flex;align-items:center}body.toque #magias{flex-direction:column;align-items:flex-end;gap:calc(6px*var(--e))}
 body.toque .grupo{flex-direction:row-reverse;min-width:0;gap:calc(2px*var(--e))}body.toque .mag{width:var(--losango);height:var(--losango)}body.toque .mag img{width:50%;height:50%}body.toque .subs{display:grid;grid-template-columns:auto auto;direction:rtl;height:auto;gap:2px}body.toque .sub{width:calc(var(--losango)*.38);height:calc(var(--losango)*.38)}
 @media(max-aspect-ratio:1/1){#hEstados{position:fixed;left:calc(var(--sl) + var(--borda));top:calc(var(--st) + var(--borda) + 186px*var(--e));margin:0;max-width:62vw}}
+/* tela cheia */
+#btCheia{position:fixed;z-index:3;left:calc(var(--sl) + 12px);top:calc(var(--st) + 12px);width:auto;margin:0;padding:8px 14px;display:flex;align-items:center;gap:8px;border-radius:6px;background:#120f1ceb;font-weight:700}#btCheia.some,#ov:not(.inicio)~#btCheia{display:none}
+#btCheia i{width:16px;height:16px;background:linear-gradient(var(--ouro),var(--ouro)) 0 0/6px 2px,linear-gradient(var(--ouro),var(--ouro)) 0 0/2px 6px,linear-gradient(var(--ouro),var(--ouro)) 100% 0/6px 2px,linear-gradient(var(--ouro),var(--ouro)) 100% 0/2px 6px,linear-gradient(var(--ouro),var(--ouro)) 0 100%/6px 2px,linear-gradient(var(--ouro),var(--ouro)) 0 100%/2px 6px,linear-gradient(var(--ouro),var(--ouro)) 100% 100%/6px 2px,linear-gradient(var(--ouro),var(--ouro)) 100% 100%/2px 6px;background-repeat:no-repeat}
+.passos{list-style:none;counter-reset:p;padding:0;text-align:left}.passos li{counter-increment:p;display:flex;gap:12px;background:var(--card);padding:14px;margin:8px 0;line-height:1.35}.passos li::before{content:counter(p);flex:none;width:28px;height:28px;display:grid;place-items:center;background:#2a1244;color:#ffe9a8;font-weight:700}.passos a{color:#8fd0ff;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+/* desafios da torre */
+#ov.desafios #box{max-width:860px}#ov.desafios section{display:flex;flex-direction:column}#ov.desafios .caminhos dl{grid-template-columns:auto 1fr;column-gap:12px;margin-top:10px}#ov.desafios .caminhos dt,#ov.desafios .caminhos dd{margin:0;padding:6px 0;border-top:1px solid #ffffff1c;font-size:1rem}#ov.desafios .caminhos dd{text-align:right}#ov.desafios .caminhos p{display:block;color:var(--txt)}
+.regras{list-style:none;padding:0;display:grid;gap:8px}.regras li{display:flex;gap:10px;align-items:center;line-height:1.2}.regras img{width:28px;height:28px;flex:none}.regras b{display:block}.regras span{color:var(--mut)}.regras .boa b{color:#8df09a}.regras .ma b{color:#ff9db0}
+.acoes{display:flex;gap:8px;margin-top:auto;padding-top:12px}.acoes button{margin:0;text-align:center;font-weight:700}.acoes .forte{border-color:var(--c);background:color-mix(in srgb,var(--c) 30%,#120f1c)}
+@media(max-width:760px) and (max-aspect-ratio:1/1){#ov.desafios .caminhos{grid-template-columns:1fr}}
+@media(max-aspect-ratio:1/1) and (pointer:coarse){#ov.inicio h1{margin-top:max(3vh,54px)}}
+@media(max-aspect-ratio:1/1),(max-height:560px){#ov.inicio .duplas .menor{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px;text-align:left}#ov.inicio .duplas .menor span{display:none}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){#btCheia{left:auto;right:calc(var(--sr) + 12px);top:auto;bottom:calc(var(--sb) + 12px)}#ov.desafios header{order:-2}#ov.desafios .acoes{order:-1;margin:0 0 8px;padding-top:0}#ov.desafios .regras{gap:5px}}
+@media(max-aspect-ratio:1/1) and (max-height:700px){.marcas{display:none}}

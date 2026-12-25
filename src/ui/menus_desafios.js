@@ -1,0 +1,20 @@
+// ===== Menus dos Desafios da Torre =====
+const dataBonita = d => d.split('-').slice(1).reverse().join('/');
+function menuDesafios() {
+  const h = hoje(), d = planoDoDia(h), c = DES.corrida, q = DES.dia, C = CONFIG.desafios, rc = DES.runs.corrida.dados; let rd = DES.runs.dia.dados; if (rd && rd.P.dia != h) rd = null;   // a torre de ontem não volta
+  menu('Desafios da Torre', 'Partidas de 15 a 20 minutos. Sua partida na torre continua guardada.', [], 'desafios'); const f = document.createElement('div'); f.className = 'caminhos'; box.appendChild(f);
+  const cartao = (cor, icone_, nome, sub, corpo, botoes) => { const s = document.createElement('section'); s.style.setProperty('--c', cor); s.innerHTML = `<header>${img(icone_)}<div><b>${nome}</b><span>${sub}</span></div></header>${corpo}`; const r = document.createElement('div'); r.className = 'acoes'; for (const [t_, fn, forte] of botoes) { const b = document.createElement('button'); b.textContent = t_; b.className = forte ? 'forte' : ''; b.onclick = fn; r.appendChild(b); } s.appendChild(r); f.appendChild(s); };
+  const linhas = l => `<dl>${l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  cartao('#ff7a5c', 'coroa', 'Corrida dos Chefes', `${C.corrida.andares} chefes seguidos, contra o relógio`, `<p>Entre um e outro você recupera toda a vida, ganha níveis, escolhe cartas e passa por uma loja ou fogueira.</p>` + linhas([['Melhor tempo', c.tempo ? relogio(c.tempo) : 'Ainda não venceu'], ['Mais chefes vencidos', `${c.chefes} de ${C.corrida.andares}`]]),
+    rc ? [[`Continuar no chefe ${rc.n}`, () => continuar(DES.runs.corrida), 1], ['Recomeçar', () => escolher('corrida')]] : [['Começar corrida', () => escolher('corrida'), 1]]);
+  cartao('#8d6bff', 'olho', 'Desafio do Dia', `${dataBonita(h)}, ${C.dia.andares} andares. Muda à meia-noite`, `<ul class="regras"><li>${img(d.magia)}<div><b>${MAGIAS[d.magia].nome}</b><span>Sua magia inicial de hoje</span></div></li>${d.regras.map(id => `<li class="${REGRAS[id].boa ? 'boa' : 'ma'}">${img(REGRAS[id].icone)}<div><b>${REGRAS[id].nome}</b><span>${REGRAS[id].desc}</span></div></li>`).join('')}</ul>` + linhas([['Melhor de hoje', q.data == h && q.melhor ? q.melhor.toLocaleString('pt-BR') + ' pontos' : 'Ainda não jogou'], ['Recorde', q.recorde ? q.recorde.toLocaleString('pt-BR') + ' pontos' : 'Nenhum'], ['Dias vencidos', q.dias]]),
+    rd ? [[`Continuar no andar ${rd.n}`, () => continuar(DES.runs.dia), 1], ['Recomeçar', comecarDia]] : [['Começar desafio', comecarDia, 1]]);
+  const v = document.createElement('button'); v.className = 'volta'; v.textContent = 'Voltar'; v.onclick = titulo; box.appendChild(v);
+}
+function menuFimDesafio(venceu) {
+  const m = P.modo, r = encerrarPartida(venceu), celula = (v, n) => `<div><b>${v}</b>${n}</div>`, nova = s => `<div class="nova">${s}</div>`, corrida = m == 'corrida';
+  const tit = venceu ? corrida ? 'Dez chefes caíram' : 'Desafio vencido' : corrida ? 'A corrida parou aqui' : 'A torre venceu hoje';
+  const placar = corrida ? celula(relogio(r.tempo), 'tempo') + celula(`${r.chefes} de ${CONFIG.desafios.corrida.andares}`, 'chefes') : celula(r.pontos.toLocaleString('pt-BR'), 'pontos') + celula(relogio(r.tempo), 'tempo') + celula(r.chefes, 'chefes') + celula(P.perfeitas || 0, 'salas perfeitas');
+  menu(tit, `<div class="placar">${placar}${celula(P.abates, 'inimigos')}${celula('+' + r.frag, 'fragmentos')}</div>${r.recorde ? nova(corrida && venceu ? 'Seu novo melhor tempo!' : 'Novo recorde!') : r.doDia ? nova('Seu melhor resultado de hoje!') : ''}${r.primeira ? nova(`Primeira vitória do dia: +${CONFIG.desafios.dia.fragPrimeira} fragmentos.`) : ''}${r.novas.map(k => nova(`Conquista: ${CONQUISTAS[k].nome}.`)).join('')}`,
+    [{ n: 'Tentar de novo', d: corrida ? 'Escolha outra magia' : m == 'dia' && P.dia == hoje() ? 'A mesma torre, outra tentativa' : 'A torre do novo dia', f: corrida ? () => escolher('corrida') : comecarDia }, { n: 'Desafios da Torre', d: '', f: menuDesafios }, { n: 'Menu inicial', d: '', f: titulo }], 'fim');
+}

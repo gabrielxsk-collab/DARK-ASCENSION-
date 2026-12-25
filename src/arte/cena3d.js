@@ -1,6 +1,6 @@
 // ===== Desenho de cada quadro em 3D =====
 const VULTO = new THREE.MeshBasicMaterial({ color: '#9a5cff', transparent: true, opacity: .85, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false });
-const sz = () => { R3.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', sz); sz();
+const sz = () => { R3.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); }; aoMedir.push(sz); sz();
 tetoAparelho = () => Math.round(Math.min(tetoMedido, modoLeve() ? CONFIG.limites.inimigosLeve : CONFIG.limites.inimigos));
 const iconesS = {}; function placa(nome, x, y, z, s) { if (!iconesS[nome]) iconesS[nome] = new THREE.SpriteMaterial({ map: textura(14, 14, c => { c.fillStyle = '#0a0812'; c.fillRect(0, 0, 14, 14); c.strokeStyle = '#8d86a8'; c.strokeRect(.5, .5, 13, 13); icone(c, nome, 2, 2); }), fog: false }); const o = new THREE.Sprite(iconesS[nome]); o.position.set(x, y, z); o.scale.set(s, s, 1); tmp.add(o); }
 const aro = (x, z, r, cor) => { m(tmp, 'anel', cor, x, 3, z, r, r, r, 1).rotation.x = Math.PI / 2; };
@@ -120,8 +120,14 @@ const letreiros = new Map(); function letreiro(n, tam, cor) {
   const id = n + '|' + tam + cor; let q = letreiros.get(id); if (q) return q; if (letreiros.size > 400) letreiros.clear(); const d = Math.min(2, devicePixelRatio || 1), fonte = `bold ${tam}px 'Alegreya Sans',sans-serif`; g.font = fonte; const w = Math.ceil(g.measureText(n).width) + 10, h = tam + 12; q = document.createElement('canvas'); q.width = w * d; q.height = h * d; q.lx = w; q.ly = h; q.base = tam + 3;
   const c = q.getContext('2d'); c.scale(d, d); c.font = fonte; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = '#0a0812'; c.strokeText(n, w / 2, q.base); c.fillStyle = cor; c.fillText(n, w / 2, q.base); letreiros.set(id, q); return q;
 }
-projetar = (x, y) => { V.set(x, 12, y).applyMatrix4(cam.matrixWorldInverse); const z = Math.min(-1, V.z); V.z = z; V.applyMatrix4(cam.projectionMatrix); return [(V.x + 1) * W / 2, (1 - V.y) * H / 2]; };
-draw = () => {
+const projetar2D = projetar, projetar3D = (x, y) => { V.set(x, 12, y).applyMatrix4(cam.matrixWorldInverse); const z = Math.min(-1, V.z); V.z = z; V.applyMatrix4(cam.projectionMatrix); return [(V.x + 1) * W / 2, (1 - V.y) * H / 2]; };
+// o aparelho pode tirar a imagem 3D do jogo ao trocar de tela ou de aplicativo. O jogo pausa, espera ela voltar e a refaz;
+// se ela não voltar, segue no desenho 2D em vez de ficar parado
+const desenho2D = draw; let semImagem = false, prazoImagem = 0;
+el.addEventListener('webglcontextlost', () => { semImagem = true; soltarControles(); pausar(); clearTimeout(prazoImagem); prazoImagem = setTimeout(() => { if (!semImagem) return; el.style.display = 'none'; draw = desenho2D; projetar = projetar2D; }, 5000); });
+el.addEventListener('webglcontextrestored', () => { semImagem = false; clearTimeout(prazoImagem); el.style.display = ''; draw = desenho3D; projetar = projetar3D; R3.shadowMap.enabled = true; salaVersao++; aplicarQualidade(); sz(); });
+const desenho3D = () => {
+  if (semImagem) return;
   g.clearRect(0, 0, W, H); if (!P || !TORRE.atual) return; const now = performance.now() / 1000, dtA = paused && !P.morto && cena != 'titulo' ? 0 : Math.min(.05, now - (cam.antes || now)); cam.antes = now;
   if (salaFeita !== salaVersao) { build(); luz.limpar(); fumo.limpar(); clarões.length = 0; }
   ceuTitulo.visible = cena == 'titulo'; tmp.clear(); camera(now, dtA); lote.comecar(); desenharHeroi(now, dtA); ambiente(now); desenharInimigos(now, dtA); if (cena == 'jogo') desenharPortas(now); desenharObjetos(now, dtA); desenharAliado(now, dtA); desenharObjetivo(now);
@@ -149,3 +155,4 @@ draw = () => {
   if (cena == 'jogo') { desenharCrateras(dt, now); passoMiudos(dt); } destrocos.passo(dt); for (const q of clarões) q.t -= dt;
   desenharSetas(); lote.terminar(now); guardarPecas(); terminarBlocos(now); terminarMoldes(); luz.passo(dt); fumo.passo(dt); $('veu').style.background = TORRE.atual.clima == 'breu' && cena == 'jogo' ? 'radial-gradient(circle,#0000 24%,#05020ab8 74%)' : TORRE.atual.clima == 'nevasca' ? 'radial-gradient(circle,#0000 40%,#a8d0e84a 100%)' : ''; R3.render(sc, cam);
 };
+draw = desenho3D; projetar = projetar3D;

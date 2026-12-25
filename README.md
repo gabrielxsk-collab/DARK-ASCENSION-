@@ -51,6 +51,8 @@ git push
 | Reações do chão, corpos lançados, estilhaços e contágio | `CONFIG.combate` em `src/dados/config.js` |
 | Eventos (textos e escolhas) e seus números | `src/dados/eventos.js` e `CONFIG.eventos` |
 | Objetivos de sala (chance, tempo, vida, prêmio) | `CONFIG.objetivos` em `src/dados/config.js` e `src/sistemas/objetivos.js` |
+| Desafios da Torre (Corrida dos Chefes e Desafio do Dia) | `CONFIG.desafios`, `src/dados/desafios.js` e `src/sistemas/desafios.js` |
+| Tela cheia e tamanho da tela | `src/ui/tela.js` |
 | Golpes de cada monstro (tempo de aviso, área, dano, versão de elite) | `src/dados/golpes.js` |
 | Golpes exclusivos de cada chefe, por fase | `src/dados/golpes_chefes.js` |
 | O que cada golpe faz | `src/sistemas/golpes.js` e `src/sistemas/golpes_chefes.js` |

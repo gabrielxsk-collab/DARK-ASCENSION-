@@ -15,8 +15,10 @@ function navegarMenu(k, e) {
   for (const b of l) { if (b == l[i]) continue; const r = b.getBoundingClientRect(), x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy, frente = x * dx + y * dy, lado = Math.abs(x * dy) + Math.abs(y * dx); if (frente > 6 && frente + lado * 2 < nota) { nota = frente + lado * 2; melhor = b; } } if (melhor) { melhor.focus(); melhor.scrollIntoView({ block: 'nearest' }); }
 }
 addEventListener('keyup', e => delete keys[e.key.toLowerCase()]);
-addEventListener('blur', () => { keys = {}; joy = null; pausar(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { keys = {}; joy = null; pausar(); } });
+// solta tudo: numa troca de tela o aparelho às vezes engole o "tirei o dedo", e o analógico ficava preso
+function soltarControles() { keys = {}; joy = null; toquesVivos.clear(); }
+addEventListener('blur', () => { soltarControles(); pausar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { soltarControles(); pausar(); } });
 addEventListener('pointerdown', e => toque = e.pointerType != 'mouse', true);
 addEventListener('contextmenu', e => { if (!digitando(e)) e.preventDefault(); });
 // analógico: nasce onde o dedo ou o mouse encosta, ou no próprio desenho dele.
@@ -24,11 +26,14 @@ addEventListener('contextmenu', e => { if (!digitando(e)) e.preventDefault(); })
 const stick = $('stick'), raioStick = () => 44 * escalaUI, CORDA = 1.12;
 function pegar(e, x0, y0) { if (paused || joy && joy.id != e.pointerId && toquesVivos.has(joy.id)) return; joy = { id: e.pointerId, stick: 1, x0, y0, x: e.clientX, y: e.clientY }; puxarBase(); try { e.target.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); }
 function puxarBase() { const dx = joy.x - joy.x0, dy = joy.y - joy.y0, d = Math.hypot(dx, dy), m = raioStick() * CORDA; if (d > m) { const k = 1 - m / d; joy.x0 += dx * k; joy.y0 += dy * k; } }
-const toquesVivos = new Set(); addEventListener('pointerdown', e => toquesVivos.add(e.pointerId), true);
+const toquesVivos = new Set(); addEventListener('pointerdown', e => { if (e.isPrimary && e.pointerType != 'mouse') toquesVivos.clear(); toquesVivos.add(e.pointerId); }, true);   // o primeiro dedo na tela prova que não há outro
 cv.onpointerdown = e => pegar(e, e.clientX, e.clientY);
 stick.onpointerdown = e => { const r = stick.getBoundingClientRect(); pegar(e, r.left + r.width / 2, r.top + r.height / 2); };
 addEventListener('pointermove', e => { if (joy && joy.id == e.pointerId) { joy.x = e.clientX; joy.y = e.clientY; puxarBase(); } }, { passive: true });
 const soltar = e => { toquesVivos.delete(e.pointerId); if (joy && joy.id == e.pointerId) joy = null; };
+for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) { toquesVivos.clear(); joy = null; delete keys[' ']; } }, true);
+// nada de arrastar, esticar ou dar zoom na página durante a luta
+addEventListener('touchmove', e => { if (!paused && e.cancelable) e.preventDefault(); }, { passive: false }); addEventListener('gesturestart', e => e.preventDefault());
 addEventListener('pointerup', soltar, true); addEventListener('pointercancel', soltar, true);
 function direcao() {
   if (joy) return [(joy.x - joy.x0) / raioStick(), (joy.y - joy.y0) / raioStick()];

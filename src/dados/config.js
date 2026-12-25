@@ -78,6 +78,11 @@ const CONFIG = {
   // inimigos: máximo na arena; no modo leve (celular) vale inimigosLeve; se o aparelho não acompanhar, o teto desce sozinho até inimigosMinimo
   limites: { inimigos: 300, inimigosLeve: 180, inimigosMinimo: 70, projeteis: 140, tiros: 130, zonas: 60, ataques: 70, numeros: 34, nomes: 3, miras: 12 },
   andares: 10,
+  // Desafios da Torre. corrida: nível no primeiro chefe, níveis por chefe vencido e ajuste de vida e dano de cada um dos dez
+  desafios: {
+    corrida: { andares: 10, nivel: 6, porChefe: 3, heroi: { vida: 80 }, vida: [1.35, 1.35, 1.1, 1.2, 1.35, 1, .98, .9, .8, .58], dano: [.85, .8, .62, .66, .66, .57, .52, .47, .42, .39], fragChefe: 7, fragVitoria: 30 },
+    dia: { andares: 4, fragChefe: 14, fragVitoria: 15, fragPrimeira: 20, pontos: { abate: 2, chefe: 400, perfeita: 60, dificil: 250, vitoria: 1000, limite: 1500, segundo: 1 } },
+  },
 };
 const COR_XP = '#35ffc8';   // mesma cor nos cristais do chão e na barra de nível
 const RARIDADES = [

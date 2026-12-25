@@ -14,11 +14,11 @@ function gerarAndar(n) {
     const liga = (a, b, dir, segredo) => { a.viz[dir] = b.k; b.viz[DIRS[dir][2]] = a.k; if (segredo) a.secretas[dir] = true; };
     const livres = s => Object.keys(DIRS).filter(d => !salas.has(chaveSala(s.x + DIRS[d][0], s.y + DIRS[d][1])));
     // caminho principal
-    const total = 6 + (n >= 5 ? 1 : 0), caminho = [nova(0, 0, 'inicio')]; let ok = true;
+    const total = P.modo == 'dia' ? 5 : 6 + (n >= 5 ? 1 : 0), caminho = [nova(0, 0, 'inicio')]; let ok = true;
     for (let i = 1; i < total && ok; i++) { const a = caminho[i - 1], d = livres(a); if (!d.length) { ok = false; break; } const dir = d.includes('n') && Math.random() < .4 ? 'n' : rnd(d); const b = nova(a.x + DIRS[dir][0], a.y + DIRS[dir][1], i == total - 1 ? (n % 2 ? 'guardiao' : 'chefe') : i == total - 3 ? 'elite' : 'combate'); liga(a, b, dir); caminho.push(b); }
     if (!ok) continue;
     // ramos laterais: nunca encostados na sala do chefe
-    const extras = ['tesouro', 'evento', 'loja', Math.random() < .6 ? 'descanso' : 'evento', 'combate', 'combate', 'secreta'];
+    const extras = ['tesouro', 'evento', 'loja', Math.random() < .6 ? 'descanso' : 'evento', 'combate', ...(P.modo == 'dia' ? [] : ['combate']), 'secreta'];
     for (const tipo of extras) { const base = embaralhar([...salas.values()].filter(s => !['chefe', 'guardiao', 'secreta'].includes(s.tipo) && !(tipo == 'secreta' && s.tipo == 'inicio') && livres(s).length && Object.keys(s.viz).length < 3))[0]; if (!base) { ok = false; break; } const dir = rnd(livres(base)); liga(base, nova(base.x + DIRS[dir][0], base.y + DIRS[dir][1], tipo), dir, tipo == 'secreta'); }
     // atalhos: salas vizinhas às vezes se ligam, criando circuitos e menos idas e voltas
     let atalhos = 0; const fechada = o => ['chefe', 'guardiao', 'secreta'].includes(o.tipo); for (const a of embaralhar([...salas.values()])) for (const dir of ['l', 's']) { const b = salas.get(chaveSala(a.x + DIRS[dir][0], a.y + DIRS[dir][1])); if (ok && b && atalhos < 3 && !a.viz[dir] && !fechada(a) && !fechada(b) && Math.random() < .55) { liga(a, b, dir); atalhos++; } }
@@ -70,10 +70,10 @@ function mobiliar(s, b) {
   s.arm = []; const nPer = !luta ? 0 : chefao ? 4 : 11 + (Math.random() * 5 | 0);
   for (let i = 0; i < nPer; i++) for (let k = 0; k < 20; k++) { const tipo = rnd(b.perigos), r = { lodo: 66, silencio: 62, balista: 18, fenda: 24, escorrega: 95 }[tipo] || 42, x = entre(-R + 60, R - 60), y = entre(-R + 60, R - 60); if (livre(x, y, r * .5) && !s.props.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r) && !s.arm.some(q => Math.hypot(q.x - x, q.y - y) < q.r + r + 40)) { s.arm.push({ tipo, x, y, f: Math.random() * 4, cd: entre(1, 3), r }); break; } }
   if (s.arm.filter(a => a.tipo == 'fenda').length == 1) s.arm = s.arm.filter(a => a.tipo != 'fenda');
-  s.clima = luta && b.clima && Math.random() < .55 ? b.clima : null;
+  s.clima = luta && b.clima && Math.random() < .55 ? b.clima : null; if (luta && temRegra('clima')) s.clima = 'breu';
   const co = CONFIG.objetivos; if (s.tipo == 'combate' && !(TORRE.n == 1 && Object.values(s.viz).includes('0,0')) && Math.random() < (TORRE.n == 1 ? co.chanceInicio : co.chance)) s.objetivo = sortearObjetivo();   // a primeira luta da partida é sempre comum
   s.objetos = []; const obj = (tipo, op = {}) => s.objetos.push({ tipo, x: 0, y: s.tipo == 'inicio' ? -120 : -60, r: 44, ...op });
-  if (s.tipo == 'tesouro') obj('bau', { rel: 3 }); if (s.tipo == 'secreta') obj('bau', { rel: 3, minRar: 2, segredo: 1 }); if (s.tipo == 'loja') obj('mercador'); if (s.tipo == 'evento') obj('altar', { ev: sortearEvento() }); if (s.tipo == 'descanso') obj('fogueira');
+  if (P.modo == 'corrida' && s.tipo == 'inicio' && TORRE.n > 1) obj(TORRE.n % 2 ? 'mercador' : 'fogueira', { x: -170, y: -40 }); if (s.tipo == 'tesouro') obj('bau', { rel: 3 }); if (s.tipo == 'secreta') obj('bau', { rel: 3, minRar: 2, segredo: 1 }); if (s.tipo == 'loja') obj('mercador'); if (s.tipo == 'evento') obj('altar', { ev: sortearEvento() }); if (s.tipo == 'descanso') obj('fogueira');
 }
 // nenhuma porta nem canto pode ficar isolado por muros
 function arenaAberta(lista, R) { const { n, blo } = gradeDe(lista, R), m = n >> 1, campo = espalhar(n, blo, m, m); let presas = 0; for (let k = 0; k < n * n; k++) if (!blo[k] && campo[k] == 65535) presas++; return !blo[m * n + m] && [m, (n - 1) * n + m, m * n, m * n + n - 1].every(k => campo[k] < 65535) && presas < 6; }
