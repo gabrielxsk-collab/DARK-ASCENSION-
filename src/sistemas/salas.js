@@ -5,8 +5,8 @@ function iniciarAndar(n) {
   TORRE.n = n; TORRE.b = BIOMAS.indexOf(biomaDo(n)); TORRE.salas = gerarAndar(n); for (const s of TORRE.salas.values()) mobiliar(s, BIOMAS[TORRE.b]); saidas = null; troca = null; entrarSala(TORRE.salas.get('0,0')); if (cena == 'jogo') salvarRun();
 }
 function entrarSala(s, dir) {
-  TORRE.atual = s; limparHorda(); S = s.S; en = []; pr = []; hz = []; gems = []; zonas = []; marcas = []; ondas = []; fx = []; agenda.length = 0; nevoa = 0; vento = null; props = s.props; arm = s.arm; objetos = s.objetos; saidas = s.saidas || null;
-  P.preso = P.lento = P.silencio = 0; P.vx = P.vy = 0; P.pulo = 0; P.intang = .6; P.dorSala = false; s.visitada = s.vista = true;
+  TORRE.atual = s; limparHorda(); S = s.S; en = []; pr = []; hz = []; gems = []; zonas = []; marcas = []; ondas = []; ataques = []; fx = []; agenda.length = 0; nevoa = 0; vento = null; props = s.props; arm = s.arm; objetos = s.objetos; saidas = s.saidas || null;
+  P.preso = P.lento = P.silencio = P.solto = 0; P.praga = null; P.vx = P.vy = 0; P.pulo = 0; P.intang = .6; P.dorSala = false; s.visitada = s.vista = true;
   if (dir) { const d = DIRS[dir]; P.x = -d[0] * (S - 55); P.y = -d[1] * (S - 55); } else { P.x = 0; P.y = 40; }
   montarPortas(); montarNavegacao(); salaVersao++;
   for (const p of TORRE.portas) if (!p.secreta) p.para.vista = true;
@@ -17,7 +17,7 @@ const trancada = () => !TORRE.atual.limpa;
 function comecarLuta(s) { if (s.tipo == 'chefe' || s.tipo == 'guardiao') { invocarChefe(BIOMAS[TORRE.b][s.tipo]); prepararReforcos(); } else prepararHorda(s); }
 function desafio() { const s = TORRE.atual; s.limpa = false; s.desafio = true; s.tipoAntigo = s.tipo; s.tipo = 'elite'; prepararHorda(s); }
 function salaVencida(s) {
-  s.limpa = true; hz = []; marcas = []; tocar('porta'); soltarItem('ouro', P.x + 30, P.y, CONFIG.ouro.sala); if (s.desafio) s.tipo = s.tipoAntigo;
+  s.limpa = true; hz = []; marcas = []; ataques = []; tocar('porta'); soltarItem('ouro', P.x + 30, P.y, CONFIG.ouro.sala); if (s.desafio) s.tipo = s.tipoAntigo;
   if (!P.dorSala) { soltarItem('ouro', P.x - 30, P.y, 5); texto(P, 'Sala perfeita', '#ffd76a', 1.4); }
   if (s.tipo == 'elite' || s.desafio) criarBau(s.desafio ? { rel: 2 } : { cartas: 1 }); else if (Math.random() < .35) criarBau({ simples: 1 });
 }
@@ -39,7 +39,7 @@ function usarObjeto(o) {
   if (o.tipo == 'mercador') abrirMenu(() => menuLoja(o)); if (o.tipo == 'altar') abrirMenu(() => menuEvento(o)); if (o.tipo == 'fogueira') abrirMenu(() => menuDescanso(o));
 }
 function chefeMorreu(o) {
-  for (const q of en) if (!q.boss) { q.hp = 0; soltarItem('xp', q.x, q.y, q.xp * .5); } en = []; limparHorda(); hz = []; marcas = []; ondas = []; zonas = zonas.filter(z => !z.hostil); arm = TORRE.atual.arm = arm.filter(a => !a.chefe); nevoa = 0; tremor = 1; tocar('chefe'); const s = TORRE.atual;
+  for (const q of en) if (!q.boss) { q.hp = 0; soltarItem('xp', q.x, q.y, q.xp * .5); } en = []; limparHorda(); hz = []; marcas = []; ondas = []; ataques = []; zonas = zonas.filter(z => !z.hostil); arm = TORRE.atual.arm = arm.filter(a => !a.chefe); nevoa = 0; tremor = 1; tocar('chefe'); const s = TORRE.atual;
   if (s.tipo == 'chefe') P.chefes++; else P.guardioes++; P.hp = Math.min(P.max, P.hp + P.max * .35); for (let i = 0; i < 5; i++) soltarItem('ouro', o.x, o.y, 5);
   const rel = CHEFES[o.id].reliquia; agendar(1.1, () => { s.limpa = true; // só libera as portas depois do espólio
     if (!tem(rel) && serve(rel)) abrirMenu(() => menuReliquias('Vitória sobre ' + CHEFES[o.id].nome, [rel, ...sortearReliquias(1, 2)])); else pedirReliquia('Espólios do chefe', 3, 2);

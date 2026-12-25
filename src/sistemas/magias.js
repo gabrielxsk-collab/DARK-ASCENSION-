@@ -54,7 +54,7 @@ const USAR = {
     h => { const o = perto(P, h.alcance); if (!o) return; const a = Math.atan2(o.y - P.y, o.x - P.x), l = h.alcance * raioArea(), c = Math.cos(a), s = Math.sin(a), x = P.x + c * 18, y = P.y + s * 18; efeito('feixe', x, y, { x2: P.x + c * l, y2: P.y + s * l, t: .45 }); for (const q of en) { const u = (q.x - P.x) * c + (q.y - P.y) * s, v = Math.abs((q.y - P.y) * c - (q.x - P.x) * s); if (u > 0 && u < l && v < h.largura + q.r) acerto(q, 'raio', h.dano, true); } return a; },
     h => { const o = grupo(h.raio, h.alcance); if (!o) return; const r = h.raio * raioArea(), { x, y } = o; efeito('estrela', x, y, { r, t: .7 }); agendar(.21, () => { atingir(x, y, r, 'raio', h.dano); treme(.12); }); return Math.atan2(y - P.y, x - P.x); },
     h => { const o = grupo(h.raio, h.alcance); if (!o) return; zona('eletrico', o.x, o.y, h.raio * raioArea(), h.dura * duracao(), { h }); return Math.atan2(o.y - P.y, o.x - P.x); },
-    h => { const o = grupo(h.raio, h.alcance); if (!o) return; const r = h.raio * raioArea(), { x, y } = o; efeito('coluna_raio', x, y, { r, t: .75 }); agendar(.07, () => { atingir(x, y, r, 'raio', h.dano, q => q.stun = Math.max(q.stun, q.boss ? .2 : .7)); impactar(.3); }); return Math.atan2(y - P.y, x - P.x); }],
+    h => { const o = grupo(h.raio, h.alcance); if (!o) return; const r = h.raio * raioArea(), { x, y } = o; efeito('coluna_raio', x, y, { r, t: .75 }); agendar(.07, () => { atingir(x, y, r, 'raio', h.dano, q => atordoar(q, q.boss ? .6 : .7)); impactar(.3); }); return Math.atan2(y - P.y, x - P.x); }],
   fogo: [null,
     h => { const o = perto(P, h.alcance); if (!o) return; const r = h.raio * raioArea(), { x, y } = o; efeito('coluna_fogo', x, y, { r, t: 1.05 }); agendar(.32, () => atingir(x, y, r, 'fogo', h.dano)); return Math.atan2(y - P.y, x - P.x); },
     h => { const o = grupo(h.raio, h.alcance); if (!o) return; const r = h.raio * raioArea(), { x, y } = o; efeito('explosao_fogo', x, y, { r, t: .75 }); atingir(x, y, r, 'fogo', h.dano); treme(.2); return Math.atan2(y - P.y, x - P.x); },
@@ -108,7 +108,7 @@ function passoZonas(dt) {
       if (z.tipo == 'fogo') { ferir(o, 4.5 * forca('fogo'), 'fogo', { dot: true }); queimar(o); }
       if (z.tipo == 'gelo') { o.st.gelo = Math.max(o.st.gelo || 0, 1); if (grau('gelo', 'permafrost') >= 3) esfriar(o, .6); if (grau('gelo', 'permafrost') >= 4) ferir(o, 4 * forca('gelo'), 'gelo', { dot: true }); }
       if (z.tipo == 'nuvem') envenenar(o, 1, true);
-      if (z.tipo == 'eletrico') { acerto(o, 'raio', z.h.dano, true, z); o.stun = Math.max(o.stun, o.boss ? .05 : .22); }
+      if (z.tipo == 'eletrico') { acerto(o, 'raio', z.h.dano, true, z); atordoar(o, o.boss ? .1 : .22); }
       if (z.tipo == 'tornado') acerto(o, 'gelo', z.h.dano, true, z);
       if (z.tipo == 'poca' || z.tipo == 'redemoinho') acerto(o, 'veneno', z.h.dano, true, o); } }   // a toxina corrói sem empurrar
   zonas = zonas.filter(z => z.t > 0);

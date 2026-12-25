@@ -27,7 +27,7 @@ const MECANICAS = {
   leviata(o) { o.m = 4.5; avisar(o, 'Maré!'); const v = Math.random() * TAU; onda(o, v); agendar(.85, () => onda(o, v + 2)); if (o.fase > 1) agendar(1.7, () => onda(o, v + 4)); },
   malakor(o) { o.m = o.fase > 1 ? 3.4 : 4.6; if (!nevoa) { nevoa = S * 1.35; avisar(o, 'A praga fecha a sala!'); return; } for (let i = 0; i < o.fase; i++) { const x = P.x + (i ? entre(-120, 120) : 0), y = P.y + (i ? entre(-120, 120) : 0); marca(x, y, 60, .9, o.dm * .4, () => zona('praga', x, y, 60, 4, { hostil: 1, d: o.dm * .45 })); } },
   raiz(o) { o.m = 4.4; if (o.clones < o.fase) { o.clones++; avisar(o, 'Qual é a verdadeira?'); const pos = embaralhar([0, 1, 2, 3].map(i => ({ x: lim(P.x + Math.cos(i * 1.571 + .4) * 210, -S + 40, S - 40), y: lim(P.y + Math.sin(i * 1.571 + .4) * 210, -S + 40, S - 40) }))); Object.assign(o, pos[0]);
-      for (const q of pos.slice(1)) en.push({ ...o, ...q, boss: false, clone: true, faz: ['atira'], tipo: 'mago', hp: o.max * .03, max: o.max * .03, piso: 0, st: {}, nv: 0, nq: 0, cd: entre(1, 3), v: 50, dm: o.dm * .7 }); return; }
+      for (const q of pos.slice(1)) en.push({ ...o, ...q, boss: false, clone: true, faz: ['atira'], tipo: 'mago', hp: o.max * .03, max: o.max * .03, piso: 0, st: {}, nv: 0, nq: 0, ia: null, gesto: null, cd: entre(1, 3), v: 50, dm: o.dm * .7 }); return; }
     avisar(o, 'Vinhas!'); const a = Math.random() * TAU, px = P.x, py = P.y; for (const k of o.fase > 1 ? [a, a + 1.047, a + 2.094] : [a, a + 1.571]) for (let d = -300; d <= 300; d += 55) marca(px + Math.cos(k) * d, py + Math.sin(k) * d, 30, 1.1, o.dm * .55, q => { if (dist(q, P) < q.r && !(P.intang > 0)) P.preso = .8; }); },
   vaelgor(o) { if (o.fase == 1) { o.m = 3; o.dash = .55; o.ang = mirar(o); } else { o.m = 2.3; const a = mirar(o); for (const d of [60, 125]) for (const k of [-.8, -.4, 0, .4, .8]) marca(o.x + Math.cos(a + k) * d, o.y + Math.sin(a + k) * d, 38, .75, o.dm); } },
   ignis(o) { o.m = o.fase > 1 ? 3 : 4; avisar(o, 'Martelo!'); for (let i = 0; i < o.fase; i++) { const x = lim(P.x + (i ? entre(-140, 140) : 0), -S, S), y = lim(P.y + (i ? entre(-140, 140) : 0), -S, S); marca(x, y, 88, 1.15, o.dm * 1.2, () => { anel(x, y, 120, '#ff7a1f'); tremor = Math.max(tremor, .4); arm.push({ tipo: 'lava', x, y, f: 0, r: 50, chefe: 1 }); const l = arm.filter(a => a.chefe); if (l.length > 6) arm.splice(arm.indexOf(l[0]), 1); }); } },
@@ -39,7 +39,7 @@ const MECANICAS = {
   soberano(o) { o.m = o.fase == 3 ? 2.4 : 3.2; const k = o.fase == 3 ? o.n % 3 : o.fase - 1; if (k == 0) { chuva(o, 7, 360); golpe(o, 'leque'); } else if (k == 1) { onda(o, Math.random() * TAU, true); if (o.n % 2) golpe(o, 'invocar'); } else { golpe(o, 'anel'); marca(P.x, P.y, 115, 1.1, o.dm * 1.2); } },
 };
 function mudarFase(o) {
-  o.fase++; o.rotulo = o.furia; o.escudo = t + 1.2; o.m = 1.6; o.n = 0; o.cd = Math.max(o.cd, 2); o.prep = o.dash = 0; o.v *= 1.12; hz = []; marcas = []; tremor = Math.max(tremor, .7); tocar('chefe');
+  o.fase++; o.rotulo = o.furia; o.escudo = t + 1.2; o.m = 1.6; o.n = 0; o.cd = Math.max(o.cd, 2); o.prep = o.dash = 0; o.v *= 1.12; hz = []; marcas = []; ataques = []; tremor = Math.max(tremor, .7); tocar('chefe');
   if (o.id == 'vaelgor') { o.r = 33; o.golpes = []; } if (o.id == 'serafim') { o.voa = true; o.golpes = ['leque']; } if (o.id == 'soberano') { o.piso = o.fase == 2 ? o.max * .33 : 0; o.visual = o.fase == 2 ? 'lunar' : 'eclipse'; if (o.fase == 3) o.rotulo = 'Eclipse Total'; }
   avisar(o, o.rotulo + '!'); anel(o.x, o.y, 220, '#ffffff'); empurrar(o, 90);
 }

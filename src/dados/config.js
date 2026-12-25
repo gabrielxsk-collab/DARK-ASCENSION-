@@ -30,7 +30,20 @@ const CONFIG = {
     },
     golpe: { parada: .05, espera: .5, zoom: .028 },              // pausa curtíssima e aproximação da câmera nos golpes fortes
   },
-  inicio: { vida: [.58, .77, .9], quantos: [.6, .72, .82, .88, .95], dano: [.42, .5, .6, .7, .85], chefe: [.45, .72, .95] },   // alívio dos primeiros andares, quando ainda há poucas magias
+  // golpes dos inimigos e dos chefes: multiplicadores gerais (1 = como está em dados/golpes.js) e regras de justiça
+  golpes: {
+    dano: 1, recarga: 1, preparo: 1, alcance: 1, area: 1, veloc: 1, duracao: 1, projeteis: 1, efeitos: 1,
+    juntos: { base: 4, andar: .8, max: 12 }, familia: .5, ritmo: .16,   // quantos preparam golpes ao mesmo tempo, quanto disso cabe a uma mesma família, e a pausa entre um começo e outro
+    pensar: [.18, .4],                                           // de quanto em quanto tempo cada inimigo decide
+    avisoMin: .55,                                               // nenhum golpe com dano avisa por menos tempo que isto
+    interrompe: .1,                                              // explosão que tira mais de 10% da vida desfaz o preparo de um inimigo comum
+    morte: .14,                                                  // chance de um inimigo comum ter golpe de morte (elites sempre têm)
+    chefe: { recarga: 1, dano: 1, folga: 1, exposto: 1.12 },     // exposto: dano a mais que o chefe leva enquanto se recupera
+    // resistência a controle: cada atordoamento cansa o próximo; no limite, fica imune por um tempo
+    controle: { comum: { fator: 1, max: 1.6, cansa: .35, volta: .45, imune: 0 }, elite: { fator: .7, max: .9, cansa: .9, volta: .22, imune: 2 }, chefe: { fator: .4, max: .3, cansa: 2.2, volta: .1, imune: 6 } },
+    heroi: { preso: .85, folga: 2.6, lento: 2 },                 // tempo máximo preso, folga até poder ser preso de novo, tempo máximo lento
+  },
+  inicio: { golpes: [.5, .7, .85], vida: [.58, .77, .9], quantos: [.6, .72, .82, .88, .95], dano: [.42, .5, .6, .7, .85], chefe: [.45, .72, .95] },   // alívio dos primeiros andares, quando ainda há poucas magias
   novaMagia: { nivel: 4, peso: 1.6, foco: .15 },              // cartas de magia nova; foco: dano ganho ao recusar
   // hordas: quantas ondas, de que tamanho, e quantos inimigos ficam vivos ao mesmo tempo
   horda: {
@@ -47,7 +60,7 @@ const CONFIG = {
   ouro: { chance: .05, menos: .3, elite: 2, sala: 5 },
   itens: { cura: .02, juntar: 70 },
   // inimigos: máximo na arena; no modo leve (celular) vale inimigosLeve; se o aparelho não acompanhar, o teto desce sozinho até inimigosMinimo
-  limites: { inimigos: 300, inimigosLeve: 180, inimigosMinimo: 70, projeteis: 140, tiros: 130, zonas: 60, numeros: 34, nomes: 3, pancadas: 4, miras: 12 },
+  limites: { inimigos: 300, inimigosLeve: 180, inimigosMinimo: 70, projeteis: 140, tiros: 130, zonas: 60, ataques: 70, numeros: 34, nomes: 3, miras: 12 },
   andares: 10,
 };
 const COR_XP = '#35ffc8';   // mesma cor nos cristais do chão e na barra de nível

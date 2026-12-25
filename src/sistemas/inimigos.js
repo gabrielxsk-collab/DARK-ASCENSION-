@@ -2,7 +2,7 @@
 function criarInimigo(linha, x, y, op = {}) {
   const [tipo, , pele, nome, res = {}, extra] = linha, b = INIMIGOS[tipo], n = TORRE.n - 1, k = CONFIG.escala, a = CONFIG.ascensao, dif = P.dif ? CONFIG.dificil : { vida: 1, dano: 1 };
   const o = { vez: en.length & 1, tipo, visual: pele || tipo, nome: nome || b.nome, x, y, r: b.r, v: b.v * (1 + n * k.veloc), hp: b.vida * k.base * Math.pow(k.vida, n) * aliviar('vida') * dif.vida * (1 + P.asc * a.vida), dm: b.dano * (1 + n * k.dano) * aliviar('dano') * dif.dano * (1 + P.asc * a.dano), xp: b.xp * (1 + n * k.xp),
-    res: { ...res }, faz: extra ? [...b.faz, extra] : b.faz, st: {}, stun: 0, fl: 0, cd: entre(1.2, 2.6), cdA: entre(.8, 2.4), cdG: entre(3, 6), prep: 0, dash: 0, surge: .75, ...op };
+    res: { ...res }, faz: extra ? [...b.faz, extra] : b.faz, hab: golpesDe(tipo, op.elite), ia: null, st: {}, stun: 0, fl: 0, cd: entre(1.2, 2.6), cdA: entre(.8, 2.4), cdG: entre(3, 6), prep: 0, dash: 0, surge: .75, ...op };
   if (op.elite) { const f = rnd(Object.keys(AFIXOS)); o.hp *= CONFIG.elite.vida; o.dm *= CONFIG.elite.dano; o.r *= CONFIG.elite.raio; o.xp *= 3; o.nome += ' ' + AFIXOS[f].nome; AFIXOS[f].aplica(o); }
   o.max = o.hp; en.push(o); return o;
 }
@@ -15,23 +15,18 @@ function pontoSurgir(ang, perto_ = CONFIG.surgir.perto, longe = CONFIG.surgir.lo
 // ponto livre em volta do herói (baús, prêmios)
 function pontoPerto(de, ate, folga) { for (let i = 0; i < 60; i++) { const a = Math.random() * TAU, d = entre(de, ate), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d; if (Math.abs(x) < S - 60 && Math.abs(y) < S - 60 && !props.some(q => Math.hypot(q.x - x, q.y - y) < q.r + folga)) return [x, y]; } return [lim(P.x, -S + 80, S - 80), lim(P.y - 90, -S + 80, S - 80)]; }
 const atira = o => o.faz.includes('atira');
-function tiro(o, a, v, op = {}) { if (hz.length < CONFIG.limites.tiros) hz.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 4, dm: o.dm * .85, tipo: o.boss ? 'chefe' : o.tipo, ...op }); }
+function tiro(o, a, v, op = {}) { if (hz.length < CONFIG.limites.tiros) hz.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 4, dm: o.dm * .85, tipo: o.boss ? 'chefe' : o.tipo, dono: o, ...op }); }
 const marca = (x, y, r, espera, d, apos) => marcas.push({ x, y, r, t: espera, tt: espera, d, apos });
 const mirar = o => Math.atan2(P.y - o.y, P.x - o.x);
-// cada comportamento recebe o inimigo, o tempo e a distância; devolve o fator de velocidade
-// só alguns atiradores miram ao mesmo tempo: na multidão os tiros vêm em sequência, não todos de uma vez
+// comportamento simples, para as cópias que alguns chefes criam (os golpes das famílias ficam em sistemas/golpes.js)
+// recebe o inimigo, o tempo e a distância; devolve o fator de velocidade
 let mirando = 0;
 const COMPORTAMENTOS = {
   atira(o, dt, d) { o.cd -= dt; if (o.cd < .55 && d < 420) { if (o.mira == null) { if (mirando >= CONFIG.limites.miras && !o.elite) { o.cd = .56 + Math.random() * .7; return d > 240 ? 1 : 0; } mirando++; o.mira = mirar(o); } if (o.cd <= 0) { o.cd = entre(2.2, 3) / (1 + (TORRE.n - 1) * CONFIG.escala.cadencia); const a = o.mira; o.mira = null; tiro(o, a, o.tipo == 'mago' ? 185 : 270); if (o.elite || TORRE.n > 5) for (const k of [-.25, .25]) tiro(o, a + k, 230); } return 0; } o.mira = null; if (o.cd < .55) o.cd = .55; return d > 240 ? 1 : d < 130 ? -.7 : 0; },
-  investida(o, dt, d) { o.cdA -= dt; if (o.dash > 0) { o.dash -= dt; o.x += Math.cos(o.ang) * 380 * dt; o.y += Math.sin(o.ang) * 380 * dt; return 0; }
-    if (o.prep > 0) { o.prep -= dt; if (o.prep <= 0) { o.dash = .36; o.mira = null; } return 0; } if (d < 200 && o.cdA <= 0) { o.cdA = entre(2.6, 4); o.prep = .5; o.ang = o.mira = mirar(o); return 0; } return 1; },
-  pancada(o, dt, d) { o.cdA -= dt; if (o.prep > 0) { o.prep -= dt; return 0; } if (d < o.r + 62 && o.cdA <= 0 && marcas.length < CONFIG.limites.pancadas) { o.cdA = entre(2.8, 3.8); o.prep = .8; const a = mirar(o); marca(o.x + Math.cos(a) * 38, o.y + Math.sin(a) * 38, 62, .8, o.dm); return 0; } return 1; },
-  guarda(o, dt) { o.cdG -= dt; if (o.guarda > 0) o.guarda -= dt; else if (o.cdG <= 0) { o.cdG = 7; o.guarda = 1.8; } return o.guarda > 0 ? .5 : 1; },
-  invoca(o, dt) { o.cdG -= dt; if (o.cdG <= 0) { o.cdG = 9; if (en.length < tetoVivos()) { anel(o.x, o.y, 50, '#b45cff'); const l = BIOMAS[TORRE.b].inimigos.filter(q => !['mago', 'golem'].includes(q[0])); criarInimigo(rnd(l), o.x + entre(-40, 40), o.y + entre(-40, 40), { filho: true }); } } return 1; },
 };
 let passoN = 0;
 function passoInimigos(dtQ) {
-  passoN++; mirando = 0; for (const o of en) if (o.mira != null && !o.boss) mirando++;
+  passoN++; mirando = golpeando = 0; porFamilia = {}; for (const o of en) { if (o.mira != null && !o.boss) mirando++; if (!o.boss && o.ia && (o.ia.fase == 'prepara' || o.ia.fase == 'golpe')) { golpeando++; porFamilia[o.tipo] = (porFamilia[o.tipo] || 0) + 1; } }
   for (const o of en) {
     // quem está bem fora da tela pensa em passos alternados, com o tempo dobrado
     let dt = dtQ; if (o.longe) { if (passoN + o.vez & 1) continue; dt *= 2; }
@@ -49,10 +44,10 @@ function passoInimigos(dtQ) {
     const d = dist(o, P) || 1; if (d > CONFIG.horda.longe && !o.boss && !o.clone) { reaparecer(o); continue; } o.perto = d < o.r + 34; o.longe = d > 760 && !o.boss && !o.clone;
     if (o.boss) passoChefe(o, dt, d);
     if (o.stun <= 0) {
-      let f = 1; if (!o.boss) for (const c of o.faz) if (COMPORTAMENTOS[c]) { const k = COMPORTAMENTOS[c](o, dt, d); f = k == 0 || f == 0 ? 0 : Math.abs(k) < Math.abs(f) || k < 0 ? k : f; }
+      let f = 1; if (o.hab && o.hab.length) f = passoGolpes(o, dt, d); else if (!o.boss) for (const c of o.faz) if (COMPORTAMENTOS[c]) { const k = COMPORTAMENTOS[c](o, dt, d); f = k == 0 || f == 0 ? 0 : Math.abs(k) < Math.abs(f) || k < 0 ? k : f; }
       if (!(o.dash > 0) && !(o.prep > 0 && o.boss)) { const v = o.v * f * (d > 380 ? 1 + lim((d - 380) / 260) * (o.boss ? 2 : CONFIG.surgir.pressa) : 1) * (o.boss ? 1 : TORRE.furia) * (o.st.gelo > 0 ? .55 : 1) * (o.gelando > 0 ? o.gelando / CONFIG.combate.congelando * .6 : 1) * (o.recuo > t ? .5 : 1), a = (f > 0 ? rumo(o, dt) : mirar(o)) + (o.tipo == 'morcego' ? Math.sin(t * 5 + o.max) * .7 : 0); if (d > o.r + 6 || f < 0) { o.x += Math.cos(a) * v * dt; o.y += Math.sin(a) * v * dt; } }
     }
-    if (d < o.r + CONFIG.jogador.raio) ferirHeroi(o.dm);
+    if (d < o.r + CONFIG.jogador.raio && !(o.alto > 14) && !(o.sumido > .3)) ferirHeroi(o.dm);
   }
   // separação leve, obstáculos e limites
   montarMalha(); const M = MALHA;
@@ -84,8 +79,13 @@ function passoItens(dt) {
   gems = gems.filter(q => !q.pego);
 }
 function passoTiros(dt) {
-  for (const h of hz) { h.x += h.vx * dt; h.y += h.vy * dt; h.life -= dt; if (Math.abs(h.x) > S || Math.abs(h.y) > S || pedrasEm(h.x, h.y).some(q => dist(q, h) < q.r)) h.life = 0; if (h.life > 0 && dist(h, P) < 16 && !(P.intang > 0)) { h.life = 0; ferirHeroi(h.dm); } }
-  hz = hz.filter(h => h.life > 0);
+  for (const h of hz) {
+    if (h.espera > 0) { h.espera -= dt; if (h.gira && h.dono && h.dono.hp > 0) { h.fase += h.gira * dt; h.x = h.dono.x + Math.cos(h.fase) * h.orbita; h.y = h.dono.y + Math.sin(h.fase) * h.orbita; } if (h.espera <= 0) { const v = Math.hypot(h.vx, h.vy), a = Math.atan2(P.y - h.y, P.x - h.x) + (h.erro || 0); h.vx = Math.cos(a) * v; h.vy = Math.sin(a) * v; } continue; }
+    if (h.guia > 0 && (h.tGuia -= dt) > 0) { const v = Math.hypot(h.vx, h.vy), a = Math.atan2(h.vy, h.vx), n = a + lim(angulo(Math.atan2(P.y - h.y, P.x - h.x) - a), -h.guia * dt, h.guia * dt); h.vx = Math.cos(n) * v; h.vy = Math.sin(n) * v; }
+    if (h.curva) { const v = Math.hypot(h.vx, h.vy), a = Math.atan2(h.vy, h.vx) + h.curva * dt; h.vx = Math.cos(a) * v; h.vy = Math.sin(a) * v; } if (h.acel) { const k = Math.exp(h.acel * dt); h.vx *= k; h.vy *= k; }
+    h.x += h.vx * dt; h.y += h.vy * dt; h.life -= dt; if (Math.abs(h.x) > S || Math.abs(h.y) > S || !h.fura && pedrasEm(h.x, h.y).some(q => dist(q, h) < q.r)) h.life = 0;
+    if (h.life > 0 && dist(h, P) < 7 + (h.r || 9) && !(P.intang > 0)) { h.life = 0; if (ferirHeroi(h.dm)) afetarHeroi(h.efeito, h.x - h.vx, h.y - h.vy); } if (h.life <= 0 && h.apos) h.apos(h); }
+  hz = hz.filter(h => h.life > 0); passoAtaques(dt);
   const agora = marcas; for (const m of agora) { m.t -= dt; if (m.t <= 0) { anel(m.x, m.y, m.r, '#ff4444'); if (m.d > 1 && dist(m, P) < m.r) ferirHeroi(m.d); if (m.apos) m.apos(m); } } marcas = marcas.filter(m => m.t > 0);
   for (const w of ondas) { const antes = w.r; w.r += 210 * dt; const d = dist(w, P), a = Math.atan2(P.y - w.y, P.x - w.x), dif = Math.abs(Math.atan2(Math.sin(a - w.vao), Math.cos(a - w.vao))); if (d >= antes - 10 && d < w.r + 10 && dif > .45 && !(P.pulo > 0)) { if (ferirHeroi(w.d) && w.frio) P.lento = 1.5; } } ondas = ondas.filter(w => w.r < 900);
 }

@@ -45,7 +45,7 @@ if(m<.45){p.alt=-3;p.corpo=[.35,0,.15];p.cab=[.35];p.pD=[-.8];p.pE=[.5];p.bD=[-.
 else{p.cai=-1.42;p.alt=4.6;p.bD=[-.1,0,-1.25];p.bE=[-.1,0,1.35];p.cajado=[.05,0,-.5];p.pD=[.1,0,-.25];p.pE=[.05,0,.3];p.cab=[.12,.3,.12];p.capa=[-.05]}}
 g.j.olhos.visible=!(m>.6);g.j.olhosX.visible=m>.6;posar(g,p,dt,vel)}
 function animarInimigo(g,o,now,dt,atira=false,parado=false){const t_=g.modelo.tipo,f=g.fase,anda=parado||o.stun>0||o.dash>0?0:1,j=g.j,lento=o.st&&o.st.gelo>0?.5:1;g.ciclo=(g.ciclo||f)+dt*lento*anda*(o.boss?.6:1)*({aranha:15,zumbi:6,golem:6,ogro:7,esqueleto:9}[t_]||8);const c=S_(g.ciclo),p={};
-const bate=atira?L_(1-(o.cd>1.9?2.6-o.cd:o.cd)/.6):o.prep>0?1:o.perto?.5+.5*S_(now*9+f):0;
+const q_=o.gesto,bate=q_?q_.f?q_.f==1?1:1-q_.k:q_.k:o.hab&&o.hab.length?(o.perto?.3+.3*S_(now*9+f):0):atira?L_(1-(o.cd>1.9?2.6-o.cd:o.cd)/.6):o.prep>0?1:o.perto?.5+.5*S_(now*9+f):0;
 if(j.orbe){j.orbe.rotation.y+=dt*.8;j.orbe.position.y=j.orbe.y0+S_(now*2+f)*1.2}
 const u=g.modelo.u;
 if(t_=='slimeP'){const q=(g.ciclo/3.1)%1,v=S_(q*3.14),a=1+v*.2-(q<.12||q>.9?.28:0);g.eixo.scale.set(u/Math.sqrt(a),u*a,u/Math.sqrt(a));g.eixo.position.y=v*13;return}
@@ -59,5 +59,19 @@ if(t_=='esqueleto'){if(j.arma&&g.modelo.partes.some(q=>q.n=='arma'&&q.pai=='bE')
 if(t_=='golem'){p.bD=[-c*.45-bate*1.6,0,-.06];p.bE=[c*.45-bate*1.6,0,.06];p.corpo=[.1,c*.08,c*.05]}
 if(t_=='ogro'){p.bD=[-.55+c*.25-bate*1.6,0,-.28];p.arma=[-.75+bate*.9];p.bE=[c*.45,0,.14];p.corpo=[.16-bate*.1,c*.1,c*.05]}
 if(t_=='mago'){p.pD=p.pE=[0];p.alt=1+S_(now*2.5+f)*1;p.bD=bate>.05?[-1.3*bate-.3,0,-.2]:[-.35,0,-.12];p.arma=bate>.05?[.3+bate*.7]:[.35,0,.1];p.bE=bate>.05?[-1.4*bate,0,.3]:[S_(now*2+f)*.1,0,.15];p.corpo=[.05+c*.02]}
-posar(g,p,dt,14)}
+if(q_&&GESTOS[q_.n])GESTOS[q_.n](p,q_,now,f);posar(g,p,dt,q_?q_.f==1?30:18:14)}
+// corpo inteiro em cada golpe. f: 0 prepara, 1 golpeia, 2 se recupera; k vai de 0 a 1 dentro de cada parte
+const GESTOS={
+pancada(p,q){if(!q.f){p.bD=[-2.9*L_(q.k*2),0,-.25];p.bE=[-2.9*L_(q.k*2),0,.25];p.corpo=[-.3*q.k];p.arma=[-.3];p.cab=[-.3];p.alt=2*q.k}else{const s=q.f==2?1-q.k:1;p.bD=[-.7*s,0,0];p.bE=[-.7*s,0,0];p.arma=[.9*s];p.corpo=[.6*s];p.cab=[-.3*s]}},
+golpe(p,q){if(!q.f){p.bD=[-2.7*L_(q.k*2),0,-.5];p.corpo=[-.1,-.7*q.k];p.arma=[-.4]}else{const s=q.f==2?1-q.k:1;p.bD=[-.8*s,0,.3*s];p.corpo=[.35*s,.6*s];p.arma=[1.1*s]}},
+arremessar(p,q){if(!q.f){p.bE=[-2.9*L_(q.k*2),0,.5];p.corpo=[-.25*q.k,.6*q.k]}else{const s=q.f==2?1-q.k:1;p.bE=[-1.1*s,0,-.2];p.corpo=[.35*s,-.5*s]}},
+agarrar(p,q,now){if(!q.f){p.bD=[-.8,0,-1.1*q.k];p.bE=[-.8,0,1.1*q.k];p.corpo=[-.2*q.k];p.cab=[-.3]}else{const s=q.f==2?1-q.k:1;p.bD=[-1.6,0,.35*s];p.bE=[-1.6,0,-.35*s];p.corpo=[.55*s]}},
+investir(p,q,now,f){if(!q.f){p.corpo=[.35+.1*S_(now*30)*q.k];p.bD=[.7,0,-.4];p.bE=[.7,0,.4];p.pD=[S_(now*14)*.5];p.pE=[-.2]}else if(q.f==1){const c=S_(now*22+f);p.corpo=[.6];p.cab=[-.5];p.bD=[.9,0,-.5];p.bE=[.9,0,.5];p.pD=[c*1.1];p.pE=[-c*1.1];p.alt=Math.abs(c)*2}else{p.corpo=[.8*(1-q.k)];p.bD=[-.3];p.bE=[-.3];p.cab=[.3*(1-q.k)]}},
+conjurar(p,q,now){if(!q.f){const s=L_(q.k*2);p.bD=[-.5,0,-1.7*s];p.bE=[-.5,0,1.7*s];p.alt=1+4*q.k;p.arma=[.2,0,1.2*s];p.cab=[-.35*s];p.corpo=[-.1*s]}else{const s=q.f==2?1-q.k:1;p.bD=[-1.7*s,0,-.1];p.bE=[-1.7*s,0,.1];p.arma=[1.3*s];p.corpo=[.25*s];p.alt=1+3*s}},
+guardar(p,q){const s=q.f==2?1-q.k:1;p.bD=[-1.3*s,0,.8*s];p.bE=[-1.3*s,0,-.8*s];p.corpo=[.45*s];p.cab=[.2*s];p.pD=[-.4*s];p.pE=[-.4*s];p.alt=-1.5*s},
+girar(p,q){p.bD=[-1.5,0,-1.2];p.arma=[1.4];p.bE=[-.6,0,1.3];p.corpo=[.15]},
+salto(p,q){if(!q.f){p.pD=[-.7*q.k];p.pE=[-.7*q.k];p.corpo=[.5*q.k];p.bD=[.8*q.k,0,-.2];p.bE=[.8*q.k,0,.2]}else if(q.f==1){p.pD=[-.5];p.pE=[.4];p.bD=[-2.6,0,-.3];p.bE=[-2.6,0,.3];p.corpo=[.1];p.arma=[-.2]}else{const s=1-q.k;p.corpo=[.7*s];p.bD=[-.7*s];p.bE=[-.7*s];p.pD=[-.6*s];p.pE=[.3*s]}},
+puxar(p,q,now){if(!q.f){p.bD=[-1.6,0,-.1];p.bE=[-1.6,0,.1];p.corpo=[.15];p.arma=[1.4]}else{const s=q.f==2?1-q.k:1,v=S_(now*26)*.15*s;p.bD=[-.4+v,0,-.6*s];p.bE=[-.4+v,0,.6*s];p.corpo=[-.5*s];p.pD=[-.4*s];p.pE=[.3*s]}}
+};
+
 return{montar,animarHeroi,animarInimigo,piscarBranco}}

@@ -4,7 +4,7 @@ const DEPURAR = /[?&#]debug\b/.test(location.search + location.hash);   // modo 
 const $ = i => document.getElementById(i);
 const cv = $('c'), g = cv.getContext('2d'), ov = $('ov'), box = $('box');
 let W, H, P = null, S = 430;                 // S = meia largura da sala atual
-let en = [], pr = [], hz = [], fx = [], gems = [], zonas = [], marcas = [], ondas = [], arm = [], props = [], objetos = [];
+let en = [], pr = [], hz = [], fx = [], gems = [], zonas = [], marcas = [], ondas = [], ataques = [], arm = [], props = [], objetos = [];
 let t = 0, paused = true, keys = {}, joy = null, opts = [], cena = 'titulo', nevoa = 0, tremor = 0;
 let salaVersao = 0;                           // muda quando o cenário 3D precisa ser refeito
 const faiscas = [];                           // impactos que a camada visual consome

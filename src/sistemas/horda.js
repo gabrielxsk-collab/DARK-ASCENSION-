@@ -34,7 +34,7 @@ function soltarPelotao(p) {
 }
 // do muro da arena, na direção pedida
 function pontoBorda(ang) { const c = Math.cos(ang), s = Math.sin(ang), M = S - 60, k = Math.min(c ? (Math.sign(c) * M - P.x) / c : 1e9, s ? (Math.sign(s) * M - P.y) / s : 1e9); if (k < CONFIG.surgir.perto) return pontoSurgir(ang + Math.PI * entre(.7, 1.3)); const d = Math.min(k, 960); let x = P.x + c * d, y = P.y + s * d; for (let i = 0; i < 12 && props.some(q => Math.hypot(q.x - x, q.y - y) < q.r + 24); i++) { x = lim(x + entre(-60, 60), -M, M); y = lim(y + entre(-60, 60), -M, M); } return [x, y]; }
-function reaparecer(o) { const [x, y] = pontoSurgir(mirar(o) + Math.PI + entre(-1, 1)); o.x = x; o.y = y; o.surge = .6; o.mira = null; o.prep = o.dash = 0; o.desvio = null; }
+function reaparecer(o) { const [x, y] = pontoSurgir(mirar(o) + Math.PI + entre(-1, 1)); o.x = x; o.y = y; o.surge = .6; o.mira = null; o.prep = o.dash = 0; o.desvio = null; o.ia = o.gesto = null; }
 function passoHorda(s, dt) {
   if (TORRE.reforco) { const r = TORRE.reforco, c = chefe(); if (c && (r.t -= dt) <= 0) { r.t = CONFIG.horda.chefe.espera; const f = Math.random() * TAU; if (en.length < CONFIG.horda.chefe.vivos) for (let i = 0; i < 2; i++) TORRE.fila.push({ ang: f + i * Math.PI, q: Math.ceil(r.n / 2), comp: COMPOSICOES.enxame, borda: false }); } }
   else if (TORRE.ondas > 0) { TORRE.espera -= dt; const resta = en.length + TORRE.fila.reduce((a, p) => a + p.q, 0); if (TORRE.espera <= 0 || TORRE.onda && resta <= TORRE.tamOnda * CONFIG.horda.emenda && (TORRE.espera = Math.min(TORRE.espera, .6)) <= 0) if (!TORRE.fila.length) chamarOnda(s); }

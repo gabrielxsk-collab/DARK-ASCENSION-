@@ -11,7 +11,7 @@ const contaNum = { t: -1, n: 0 };
 function ferir(o, d, e, { dot = false, cor, seco = false } = {}) {
   if (o.hp <= 0 || o.surge > 0 || o.escudo > t) return 0;
   d *= 1 - (o.res[e] || 0); if (o.guarda > 0) d *= .3;
-  if (o.quebra > 0) d *= 1.25;
+  if (o.quebra > 0) d *= 1.25; if (o.boss && fazendo(o, 'recupera')) d *= CONFIG.golpes.chefe.exposto;
   if (o.nv > 0) { if (grau('veneno', 'alquimia') >= 2) d *= 1.15; if (grau('veneno', 'toxina') >= 4) d *= 1 + .05 * o.nv; }
   let crit = false;
   if (!dot) {
@@ -22,7 +22,7 @@ function ferir(o, d, e, { dot = false, cor, seco = false } = {}) {
     const chance = P.st.crit + (e == 'raio' ? (P.st.crit_raio || 0) + (grau('raio', 'sobrecarga') >= 2 ? .15 : 0) : 0);
     crit = !seco && Math.random() < chance; if (crit) d *= 1 + P.st.critDano;
     if (P.st.roubo) curar(d * P.st.roubo);
-    if (!(o.semFlash > t)) { o.fl = .08; o.semFlash = t + .3; } o.dor = .22; o.golpe = e; if (!o.boss && d > o.max * CONFIG.combate.abalo.limite) o.stun = Math.max(o.stun, CONFIG.combate.abalo.tempo); tocar('acerto'); // sem piscar o tempo todo com dano contínuo
+    if (!(o.semFlash > t)) { o.fl = .08; o.semFlash = t + .3; } o.dor = .22; o.golpe = e; if (!o.boss && d > o.max * CONFIG.combate.abalo.limite) { atordoar(o, CONFIG.combate.abalo.tempo); interromper(o); } tocar('acerto'); // sem piscar o tempo todo com dano contínuo
   }
   if (!o.golpe || dot && o.hp - d <= 0) o.golpe = e; o.hp -= d; if (o.piso && o.hp < o.piso) o.hp = o.piso;
   // na multidão, golpes seguidos no mesmo alvo se somam em um número só
@@ -32,7 +32,7 @@ function ferir(o, d, e, { dot = false, cor, seco = false } = {}) {
 }
 const TOXICAS = new Set(['nuvem', 'poca', 'redemoinho']);
 const EXPLODE = { raio: 'estrela', fogo: 'explosao_fogo', gelo: 'anel_gelo', veneno: 'explosao_veneno' };
-function area(x, y, r, d, e, op = {}) { if (!op.mudo) efeito(EXPLODE[e], x, y, { r, t: .5 }); for (const o of emVolta(x, y, r)) if (o != op.menos && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < r + o.r) { recuar(o, o.x - x, o.y - y, CONFIG.combate.empurrao[e] * CONFIG.combate.empurrao.area); ferir(o, d, e, { seco: true, ...op }); if (op.cada) op.cada(o); } }
+function area(x, y, r, d, e, op = {}) { if (!op.mudo) efeito(EXPLODE[e], x, y, { r, t: .5 }); for (const o of emVolta(x, y, r)) if (o != op.menos && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < r + o.r) { recuar(o, o.x - x, o.y - y, CONFIG.combate.empurrao[e] * CONFIG.combate.empurrao.area); if (ferir(o, d, e, { seco: true, ...op }) > o.max * CONFIG.golpes.interrompe) interromper(o); if (op.cada) op.cada(o); } }
 const vizinhos = (o, r, n = 99) => emVolta(o.x, o.y, r).filter(q => q != o && q.hp > 0 && !(q.surge > 0) && dist(q, o) < r + q.r).sort((a, b) => dist(a, o) - dist(b, o)).slice(0, n);
 
 // --- estados ---
@@ -74,7 +74,7 @@ function sinergia(o, par, d) {
   if (par == 'fogo+gelo') { const r = c.raio * raioArea(); efeito('vapor', o.x, o.y, { r, t: .9 }); ferir(o, d * c.alvo, 'fogo', op); o.quebra = c.quebra; for (const q of vizinhos(o, r)) { ferir(q, d * c.vapor, 'fogo', op); recuar(q, q.x - o.x, q.y - o.y, 110); } }
   // raio + veneno: a descarga corre um a um entre os contaminados e entre quem está no mesmo campo tóxico
   if (par == 'raio+veneno') { ferir(o, d * c.alvo, 'raio', op); const vis = new Set([o]), toxico = q => q.nv > 0 || zonas.some(z => TOXICAS.has(z.tipo) && dist(z, q) < z.r + q.r); for (const z of zonas) if (TOXICAS.has(z.tipo) && dist(z, o) < z.r + o.r) z.carga = t + .6;
-    const corre = (de, n) => { if (n >= c.alvos) return; let q = null, m = c.alcance; for (const k of emVolta(de.x, de.y, c.alcance)) if (!vis.has(k) && k.hp > 0 && !(k.surge > 0) && dist(k, de) < m && toxico(k)) { m = dist(k, de); q = k; } if (!q) return; vis.add(q); efeito('feixe', de.x, de.y, { a: de, b: q, x2: q.x, y2: q.y, t: .32, fino: 1, c: '#a8ff4a' }); ferir(q, d * c.dano, 'raio', op); q.stun = Math.max(q.stun, q.boss ? 0 : .12); agendar(c.intervalo, () => corre(q, n + 1)); }; agendar(c.intervalo, () => corre(o, 0)); }
+    const corre = (de, n) => { if (n >= c.alvos) return; let q = null, m = c.alcance; for (const k of emVolta(de.x, de.y, c.alcance)) if (!vis.has(k) && k.hp > 0 && !(k.surge > 0) && dist(k, de) < m && toxico(k)) { m = dist(k, de); q = k; } if (!q) return; vis.add(q); efeito('feixe', de.x, de.y, { a: de, b: q, x2: q.x, y2: q.y, t: .32, fino: 1, c: '#a8ff4a' }); ferir(q, d * c.dano, 'raio', op); if (!q.boss) atordoar(q, .12); agendar(c.intervalo, () => corre(q, n + 1)); }; agendar(c.intervalo, () => corre(o, 0)); }
   if (par == 'fogo+raio') { efeito('plasma', o.x, o.y, { r: o.r + 26, t: .4 }); ferir(o, d * c.alvo, 'raio', op); }
   return true;
 }
@@ -90,9 +90,9 @@ function acerto(o, e, mult = 1, sec = false, de = P, emArea) {
   if (e == 'fogo') queimar(o);
   if (e == 'gelo') esfriar(o, sec ? .5 : 1);
   if (e == 'veneno') envenenar(o, 1, sec);
-  if (e == 'raio') { o.st.raio = 1.2; const c = grau('raio', 'condutor'); if (!o.boss) o.stun = Math.max(o.stun, .12);
+  if (e == 'raio') { o.st.raio = 1.2; const c = grau('raio', 'condutor'); if (!o.boss) atordoar(o, .12);
     if (c >= 1) { o.nm = Math.min(3, (o.nm || 0) + 1); o.tm = CONFIG.status.marca * duracao(); if (c >= 2) { const q = vizinhos(o, 130, 1)[0]; if (q) { q.nm = Math.min(3, (q.nm || 0) + 1); q.tm = CONFIG.status.marca; } }
-      if (c >= 3 && Math.random() < .2) { o.stun = Math.max(o.stun, o.boss ? .25 : 1); efeito('jaula', o.x, o.y, { r: o.r, t: .6 }); } if (c >= 4 && o.nm >= 3) { o.nm = 0; area(o.x, o.y, 60 * raioArea(), d * 1.8, 'raio'); } } }
+      if (c >= 3 && Math.random() < .2) { atordoar(o, 1); efeito('jaula', o.x, o.y, { r: o.r, t: .6 }); } if (c >= 4 && o.nm >= 3) { o.nm = 0; area(o.x, o.y, 60 * raioArea(), d * 1.8, 'raio'); } } }
 }
 // --- dano recebido pelo jogador ---
 function ferirHeroi(d, fonte) {
