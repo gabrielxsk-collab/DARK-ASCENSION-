@@ -2,7 +2,7 @@
 // peças com forma própria (elo de corrente, osso): cada tipo sai em um desenho só
 function molde(caixas) { const P3 = [], N = [], I = []; for (const [x, y, z, a, b, c] of caixas) { const q = new THREE.BoxGeometry(a, b, c), p = q.attributes.position, n = q.attributes.normal, k = P3.length / 3; for (let i = 0; i < p.count; i++) { P3.push(p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z); N.push(n.getX(i), n.getY(i), n.getZ(i)); } for (const i of q.index.array) I.push(i + k); } const g_ = new THREE.BufferGeometry(); g_.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g_.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g_.setIndex(I); return g_; }
 const osso3 = new Blocos(molde([[0, 0, 0, .3, .3, 1], [-.17, 0, .55, .32, .34, .3], [.17, 0, .55, .32, .34, .3], [-.17, 0, -.55, .32, .34, .3], [.17, 0, -.55, .32, .34, .3]]), matSolido, celular ? 160 : 420);
-const terminarMoldes = () => { osso3.fim(!modoLeve()); };
+const MOLDES = [osso3], terminarMoldes = () => { for (const q of MOLDES) q.fim(!modoLeve()); };
 const intensa = () => CONFIG.golpes.efeitos * (celular ? .5 : 1), OSSOS = ['#e8e4df', '#cfc8bc', '#f4f0ea'].map(cor3d);
 // luz e partículas que se juntam no corpo enquanto o golpe carrega
 function carregar(o, alto, now, dt) {
@@ -35,7 +35,7 @@ const ARTE = {
   portal(a, v, k, now) { const o = v ? 1 - k : k; circulo(a.x, a.y, a.r * (v ? 1 + k * .3 : 1), a.cor, o, now * 2); luz3d(a.x, a.y, a.r * 1.8, a.cor, o); for (let i = 0; i < 8; i++) { const q = (sn(a.s, i) + now * 1.4) % 1, b = i * 2.4 + now * 3; aceso.por(a.x + Math.cos(b) * a.r * .8, q * 46 * o, a.y + Math.sin(b) * a.r * .8, 3.4 * (1 - q), 5 * (1 - q), 3.4 * (1 - q), b, 0, cor3d(a.cor)); } },
 };
 // corte curvo no ar, em meia-lua
-const meiaLua = (x, y, z, ang, r, abre, cor, some_, s) => lote.deitado(24, x, y, z, r, cor, 1, { p1: some_, p2: abre, s, alto: 1 }, -ang);
+const meiaLua = (x, y, z, ang, r, abre, cor, some_, s) => lote.deitado(24, x, y, z, r, cor, 1, { p1: some_, p2: abre, s, alto: 1 }, ang);
 // o que foi arremessado faz um arco do dono até o ponto marcado
 function voando(a, v, k, tipo) { if (v || !a.voa) return; const x = a.voa.x + (a.x - a.voa.x) * k, z = a.voa.y + (a.y - a.voa.y) * k, y = a.voa.h * (1 - k) + Math.sin(Math.PI * k) * 95 + 6, w = performance.now() / 1000; lote.chao(10, x, 2, z, 14, '#000000', .6);
   if (tipo == 'rocha') { for (let i = 0; i < 5; i++) { const b = i * 1.26 + w * 5; solido.por(x + Math.cos(b) * 6, y + Math.sin(b * 1.7) * 6, z + Math.sin(b) * 6, 13, 12, 13, b, w * 6 + i, cor3d(BIOMAS[TORRE.b].parede[i % 3]), 1.5); } }

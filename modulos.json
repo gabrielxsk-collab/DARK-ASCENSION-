@@ -5,6 +5,7 @@
     "dados/habilidades",
     "dados/inimigos",
     "dados/golpes",
+    "dados/golpes_chefes",
     "dados/biomas",
     "dados/chefes",
     "dados/reliquias",
@@ -20,6 +21,7 @@
     "sistemas/navegar",
     "sistemas/ataques",
     "sistemas/golpes",
+    "sistemas/golpes_chefes",
     "sistemas/inimigos",
     "sistemas/chefes",
     "sistemas/mapa",
@@ -49,6 +51,7 @@
     "arte/voxels",
     "arte/magias3d",
     "arte/golpes3d",
+    "arte/chefes3d",
     "arte/cenario3d",
     "arte/tropa",
     "arte/cena3d"

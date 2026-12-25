@@ -101,6 +101,7 @@ function passoMagias(dt) {
 function passoZonas(dt) {
   for (const z of zonas) { z.t -= dt; z.tique -= dt; z.idade = (z.idade || 0) + dt;
     if (z.anda) { const o = perto(z, 400); if (o) { const d = dist(o, z) || 1, v = Math.min(z.anda * dt, d); z.x += (o.x - z.x) / d * v; z.y += (o.y - z.y) / d * v; } }
+    if (z.deriva) { const d = dist(z, P) || 1; z.x += (P.x - z.x) / d * z.deriva * dt; z.y += (P.y - z.y) / d * z.deriva * dt; }
     if (z.puxa) for (const o of emVolta(z.x, z.y, z.r * 1.7)) if (!o.boss && o.hp > 0 && !(o.surge > 0)) { const d = dist(o, z); if (d < z.r * 1.7 && d > 12) { o.x += (z.x - o.x) / d * z.puxa * dt; o.y += (z.y - o.y) / d * z.puxa * dt; } }
     if (z.hostil) { const d = dist(z, P); if (z.puxa_ && d < z.r * 1.8 && d > 6 && !(P.intang > 0)) { P.x += (z.x - P.x) / d * z.puxa_ * dt; P.y += (z.y - P.y) / d * z.puxa_ * dt; }
       if (z.cresce && z.r < z.cresce) z.r = Math.min(z.cresce, z.r + z.ritmo * dt); if (P.pulo > 0 || d > z.r || z.idade < (z.arma || .25)) continue; if (z.lento) afetarHeroi({ lento: .25 }, z.x, z.y); if (z.tique <= 0) { z.tique = .35; if (z.d) ferirHeroi(z.d); if (z.praga && !(P.intang > 0)) afetarHeroi({ praga: z.praga }, z.x, z.y); } continue; }

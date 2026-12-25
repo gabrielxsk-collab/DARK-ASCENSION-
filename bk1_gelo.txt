@@ -1,7 +1,0 @@
-CON THREE.WebGLRenderer: Error creating WebGL context.
-gelo mortes nos andares: 4,1,2 fim 3/6
- andar 1 abates/run 414 morte após 1º dano 0.38 vivo 7.8 juntos 16.2 pico 35 tempo 380 lv 5 dano 104 chefe 17
- andar 2 abates/run 671 morte após 1º dano 0.96 vivo 5.7 juntos 23.8 pico 60 tempo 414 lv 9 dano 224 chefe 16
- andar 3 abates/run 966 morte após 1º dano 1.41 vivo 5.4 juntos 37.4 pico 89 tempo 373 lv 14 dano 252 chefe 24
- andar 4 abates/run 1144 morte após 1º dano 2.04 vivo 5.6 juntos 54.4 pico 118 tempo 295 lv 18 dano 328 chefe 18
- andar 5 abates/run 1459 morte após 1º dano 2.49 vivo 5.5 juntos 60.3 pico 151 tempo 448 lv 24 dano 731 chefe 18

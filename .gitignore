@@ -36,7 +36,7 @@ src/arte/magias.jpeg
 /r[0-9]
 /tk_*.txt
 /antes_combate.html
-/bk_*.txt
+/bk*_*.txt
 /f15.txt
 /prod.txt
 /antes_golpes.html

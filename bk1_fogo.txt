@@ -1,7 +1,0 @@
-CON THREE.WebGLRenderer: Error creating WebGL context.
-fogo mortes nos andares: 5 fim 5/6
- andar 1 abates/run 407 morte após 1º dano 0.23 vivo 12.1 juntos 18.5 pico 35 tempo 450 lv 5 dano 153 chefe 17
- andar 2 abates/run 800 morte após 1º dano 1.05 vivo 6.8 juntos 28.1 pico 61 tempo 361 lv 9 dano 155 chefe 17
- andar 3 abates/run 1394 morte após 1º dano 1.08 vivo 4.5 juntos 36.9 pico 89 tempo 339 lv 13 dano 89 chefe 16
- andar 4 abates/run 2181 morte após 1º dano 1.41 vivo 4.5 juntos 49.4 pico 118 tempo 382 lv 19 dano 247 chefe 23
- andar 5 abates/run 2698 morte após 1º dano 2.46 vivo 5.4 juntos 61.9 pico 151 tempo 405 lv 24 dano 757 chefe 16
