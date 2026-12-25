@@ -1,7 +1,7 @@
 // ===== Ranking, nome e amigos: a conversa com o banco online =====
 // O jogo nunca espera por aqui: sem internet tudo segue igual e os recordes vão na próxima vez.
 // A chave abaixo é a pública do Supabase, feita para ficar no navegador: ela só alcança as funções de banco/001_ranking_e_amigos.sql.
-const REDE = { ligada: false, url: 'https://qpsqhxmcnofkhihomibl.supabase.co/rest/v1/rpc/', chave: 'sb_publishable_8MUXizado3AghWMs_cXIQg_2vdH-p5-', enviado: '', espera: 0, vez: null };
+const REDE = { ligada: true, url: 'https://qpsqhxmcnofkhihomibl.supabase.co/rest/v1/rpc/', chave: 'sb_publishable_8MUXizado3AghWMs_cXIQg_2vdH-p5-', enviado: '', espera: 0, vez: null };
 // ligada: vira true quando as tabelas do banco existem. Dentro do Claude a página não alcança outros sites
 const semBanco = () => emQuadro || !REDE.ligada;
 const temConta = () => !!DES.conta.segredo;
