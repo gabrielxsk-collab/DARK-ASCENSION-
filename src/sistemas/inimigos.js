@@ -47,7 +47,7 @@ function passoInimigos(dtQ) {
       let f = 1; if (o.hab && o.hab.length) f = passoGolpes(o, dt, d); else if (!o.boss) for (const c of o.faz) if (COMPORTAMENTOS[c]) { const k = COMPORTAMENTOS[c](o, dt, d); f = k == 0 || f == 0 ? 0 : Math.abs(k) < Math.abs(f) || k < 0 ? k : f; }
       if (!(o.dash > 0) && !(o.prep > 0 && o.boss)) { const v = o.v * f * (d > 380 ? 1 + lim((d - 380) / 260) * (o.boss ? 2 : CONFIG.surgir.pressa) : 1) * (o.boss ? 1 : TORRE.furia) * (o.st.gelo > 0 ? .55 : 1) * (o.gelando > 0 ? o.gelando / CONFIG.combate.congelando * .6 : 1) * (o.recuo > t ? .5 : 1), a = (f > 0 ? rumo(o, dt) : mirar(o)) + (o.tipo == 'morcego' ? Math.sin(t * 5 + o.max) * .7 : 0); if (d > o.r + 6 || f < 0) { o.x += Math.cos(a) * v * dt; o.y += Math.sin(a) * v * dt; } }
     }
-    if (d < o.r + CONFIG.jogador.raio && !(o.alto > 14) && !(o.ar > 14) && !(o.sumido > .3)) ferirHeroi(o.dm);
+    if (d < o.r + CONFIG.jogador.raio && !(o.alto > 14) && !(o.ar > 14) && !(o.sumido > .3)) ferirHeroi(o.dm, o);
   }
   // separação leve, obstáculos e limites
   montarMalha(); const M = MALHA;
@@ -66,7 +66,7 @@ function morreu(o) {
   if (o.st.fogo > 0 && grau('fogo', 'detonacao') >= 3) agendar(.08, () => explosao(o.x, o.y, 1));
   if (o.cong > 0 && grau('gelo', 'cristalizacao') >= 4) agendar(.05, () => cristais(o));
   if (o.nv > 0) { const c = grau('veneno', 'contagio'), n = o.nv; if (c >= 2) zona('nuvem', o.x, o.y, 46 * raioArea(), 2.5 * duracao()); if (c >= 4) for (const q of vizinhos(o, 140)) { envenenar(q, n, true); fx.push({ x: o.x, y: o.y, x2: q.x, y2: q.y, c: '#7dff3a', t: .25, fio: 1 }); } }
-  restosDe(o); golpeDeMorte(o); if (o.faz.includes('explode')) { const c = o.visual.includes('Lava') ? '#ff7a1f' : '#7dff3a'; marca(o.x, o.y, 68, .8, o.dm * 1.1, m => anel(m.x, m.y, m.r, c)); }
+  restosDe(o); golpeDeMorte(o); const e_ = CONFIG.golpes.estouro; if (o.faz.includes('explode') && (o.elite || marcas.length < e_.juntos)) { const c = o.visual.includes('Lava') ? '#ff7a1f' : '#7dff3a'; marca(o.x, o.y, e_.raio, e_.aviso, o.dm * e_.dano, m => anel(m.x, m.y, m.r, c)); }
   if (o.faz.includes('divide')) for (const l of [-1, 1]) criarInimigo(BIOMAS[TORRE.b].inimigos.find(q => q[0] == 'slimeP') || ['slimeP', 1], o.x + l * 16, o.y, { filho: true, surge: .25 });
   if (!o.filho) { soltarItem('xp', o.x, o.y, o.xp); if (Math.random() < CONFIG.ouro.chance / (1 + (TORRE.n - 1) * CONFIG.ouro.menos) || o.elite) soltarItem('ouro', o.x, o.y, o.elite ? CONFIG.ouro.elite : 1 + Math.floor(Math.random() * 3)); if (Math.random() < CONFIG.itens.cura) soltarItem('vida', o.x, o.y, .12); }
   if (o.boss) { chefeMorreu(o); impactar(.5); } else if (o.elite) { P.elites = (P.elites || 0) + 1; impactar(.3); }
@@ -84,8 +84,8 @@ function passoTiros(dt) {
     if (h.guia > 0 && (h.tGuia -= dt) > 0) { const v = Math.hypot(h.vx, h.vy), a = Math.atan2(h.vy, h.vx), n = a + lim(angulo(Math.atan2(P.y - h.y, P.x - h.x) - a), -h.guia * dt, h.guia * dt); h.vx = Math.cos(n) * v; h.vy = Math.sin(n) * v; }
     if (h.curva) { const v = Math.hypot(h.vx, h.vy), a = Math.atan2(h.vy, h.vx) + h.curva * dt; h.vx = Math.cos(a) * v; h.vy = Math.sin(a) * v; } if (h.acel) { const k = Math.exp(h.acel * dt); h.vx *= k; h.vy *= k; }
     h.x += h.vx * dt; h.y += h.vy * dt; h.life -= dt; if (Math.abs(h.x) > S || Math.abs(h.y) > S || !h.fura && pedrasEm(h.x, h.y).some(q => dist(q, h) < q.r)) h.life = 0;
-    if (h.life > 0 && dist(h, P) < 7 + (h.r || 9) && !(P.intang > 0)) { h.life = 0; if (ferirHeroi(h.dm)) afetarHeroi(h.efeito, h.x - h.vx, h.y - h.vy); } if (h.life <= 0 && h.apos) h.apos(h); }
+    if (h.life > 0 && dist(h, P) < 7 + (h.r || 9) && !(P.intang > 0)) { h.life = 0; if (ferirHeroi(h.dm, h)) afetarHeroi(h.efeito, h.x - h.vx, h.y - h.vy); } if (h.life <= 0 && h.apos) h.apos(h); }
   hz = hz.filter(h => h.life > 0); passoAtaques(dt);
-  const agora = marcas; for (const m of agora) { m.t -= dt; if (m.t <= 0) { anel(m.x, m.y, m.r, '#ff4444'); if (m.d > 1 && dist(m, P) < m.r) ferirHeroi(m.d); if (m.apos) m.apos(m); } } marcas = marcas.filter(m => m.t > 0);
+  const agora = marcas; for (const m of agora) { m.t -= dt; if (m.t <= 0) { anel(m.x, m.y, m.r, '#ff4444'); if (m.d > 1 && dist(m, P) < m.r) ferirHeroi(m.d, m); if (m.apos) m.apos(m); } } marcas = marcas.filter(m => m.t > 0);
   for (const w of ondas) { const antes = w.r; w.r += 210 * dt; const d = dist(w, P), a = Math.atan2(P.y - w.y, P.x - w.x), dif = Math.abs(Math.atan2(Math.sin(a - w.vao), Math.cos(a - w.vao))); if (d >= antes - 10 && d < w.r + 10 && dif > .45 && !(P.pulo > 0)) { if (ferirHeroi(w.d) && w.frio) P.lento = 1.5; } } ondas = ondas.filter(w => w.r < 900);
 }

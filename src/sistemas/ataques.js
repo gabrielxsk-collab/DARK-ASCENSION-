@@ -26,7 +26,7 @@ function afetarHeroi(e, x, y) {
 }
 function golpear(a) {
   if (a.uma && a.bateu || a.chao && P.pulo > 0 || !(a.d || a.efeito || a.acertou) || !DENTRO[a.forma](a, P, 3)) return;
-  if (a.d ? !ferirHeroi(a.d) : P.intang > 0 || a.idade - (a.ultima ?? -9) < .3) return;
+  if (a.d ? !ferirHeroi(a.d, a) : P.intang > 0 || a.idade - (a.ultima ?? -9) < .3) return;
   a.bateu = true; a.ultima = a.idade; afetarHeroi(a.efeito, a.x, a.y); if (a.acertou) a.acertou(a);
 }
 function passoAtaques(dt) {

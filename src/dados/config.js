@@ -42,6 +42,7 @@ const CONFIG = {
     pensar: [.18, .4],                                           // de quanto em quanto tempo cada inimigo decide
     avisoMin: .55,                                               // nenhum golpe com dano avisa por menos tempo que isto
     interrompe: .1,                                              // explosão que tira mais de 10% da vida desfaz o preparo de um inimigo comum
+    estouro: { raio: 62, aviso: .9, dano: .9, juntos: 3 },       // inimigos que explodem ao morrer: quantos ao mesmo tempo, para a horda não cobrir o chão
     morte: .14,                                                  // chance de um inimigo comum ter golpe de morte (elites sempre têm)
     chefe: { recarga: 1, dano: 1, folga: 1, exposto: 1.12 },     // exposto: dano a mais que o chefe leva enquanto se recupera
     // resistência a controle: cada atordoamento cansa o próximo; no limite, fica imune por um tempo
@@ -61,6 +62,7 @@ const CONFIG = {
     chefe: { espera: 15, base: 6, andar: .9, vivos: 22 }, longe: 1050,                        // reforços na luta do chefe; quem fica para trás reaparece mais perto
   },
   sala: { combate: [1000, 1150], elite: [1150, 1250], chefe: 950, calma: 420, inicio: 340 },   // meia largura de cada tipo de sala
+  balista: { alcance: 430, aviso: .65, recarga: 3.4 },        // torres da forja: miram, travam a mira e só então atiram
   surgir: { perto: 430, longe: 620, pressa: 1.5 },
   ouro: { chance: .05, menos: .3, elite: 2, sala: 5 },
   itens: { cura: .02, juntar: 70 },
