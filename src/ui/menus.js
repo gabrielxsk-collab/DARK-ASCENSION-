@@ -42,6 +42,18 @@ function menuLoja(o) {
   if (!o.itens) o.itens = [{ n: 'Poção Rubra', d: 'Recupera 40% da vida', tag: 'Loja', icone: 'coracao', preco: preco(16), f: () => { curar(P.max * .4); tocar('cura'); } }, ...sortearReliquias(2).map(k => ({ ...cartaReliquia(k), preco: preco([24, 34, 48, 68, 95][RELIQUIAS[k].rar]), f: () => ganharReliquia(k) })), { n: 'Página Arcana', d: 'Escolhe uma melhoria incomum ou melhor', tag: 'Loja', icone: 'livro', preco: preco(38), f: () => pedirCartas('Página Arcana', { minRar: 1 }) }];
   cartas('Mercador das Profundezas', `Você tem ${P.ouro} de ouro.`, o.itens.map(q => ({ ...q, fora: q.vendido || P.ouro < q.preco, f: () => { P.ouro -= q.preco; q.vendido = true; tocar('ouro'); q.f(); menuLoja(o); } })), [{ n: 'Sair da loja', f: resume }]);
 }
+// explica os dois portais (ou escadas) assim que eles aparecem; os números saem do CONFIG
+function menuSaidas() {
+  if (!saidas) { resume(); return; }
+  const escada = saidas[0].escada, n = TORRE.n + 1, d = CONFIG.dificil, a = v => '+' + pct(v - 1), nasceu = performance.now(), sair = () => { if (performance.now() - nasceu > 350) resume(); };
+  const caminhos = [
+    { nome: 'Normal', lado: escada ? 'Escada azul, à esquerda' : 'Portal azul, à esquerda', icone: 'bota', ideia: 'Para subir com mais segurança.', linhas: [['', 'Inimigos e chefe', 'força padrão'], ['', 'Hordas', 'tamanho padrão'], ['', 'Ouro', 'quantidade padrão'], ['', 'Cartas raras', 'chance padrão']] },
+    { nome: 'Difícil', lado: escada ? 'Escada vermelha, à direita' : 'Portal vermelho, à direita', icone: 'caveira', ideia: 'Mais risco, com recompensa maior.', linhas: [['ruim', 'Inimigos e chefe', `${a(d.vida)} de vida e ${a(d.dano)} de dano`], ['ruim', 'Hordas', `${a(CONFIG.horda.dificil)} de inimigos`], ['bom', 'Ouro', a(d.ouro)], ['bom', 'Cartas raras', 'aparecem mais']] }];
+  menu(escada ? 'Escolha sua escada' : 'Escolha seu portal', `As duas opções levam ao andar ${n}: ${biomaDo(n).nome}, com ${n % 2 ? 'um guardião' : 'um chefe'} no fim, e curam 20% da sua vida.`, [], 'saidas');
+  const f = document.createElement('div'); f.className = 'caminhos';
+  f.innerHTML = caminhos.map((c, i) => `<section style="--c:${COR_PORTA(i)}"><header>${img(c.icone)}<div><b>${c.nome}</b><span>${c.lado}</span></div></header><dl>${c.linhas.map(([k, x, v]) => `<dt>${x}</dt><dd class="${k}">${v}</dd>`).join('')}</dl><p>${c.ideia}</p></section>`).join('');
+  const b = document.createElement('button'), nota = document.createElement('p'); nota.className = 'nota'; nota.textContent = `A escolha vale só para o próximo andar. Para escolher, ande até ${escada ? 'a escada' : 'o portal'}.`; b.className = 'volta'; b.textContent = 'Entendi'; b.onclick = sair; box.append(f, nota, b); opts = [{ f: sair }];
+}
 // --- pausa, mapa e resumo da build ---
 function resumoBuild() { const linhas = magiasAtivas().map(e => { const m = MAGIAS[e], r = Object.entries(P.ramos[e]).filter(([, v]) => v).map(([k, v]) => `${m.ramos[k].nome} ${v}/4`); return `<li>${img(e)}<div><b style="color:${m.cor}">${m.nome} ${P.magia[e]}${P.afin == e ? ' · inicial' : ''}</b><span>${habilidadesDe(e).map(h => h.nome).join(', ')}${r.length ? '. ' + r.join(', ') : ''}</span><div class="habs">${HABILIDADES[e].map((h, i) => i < P.magia[e] ? img(h.arte, h.nome) : '<i></i>').join('')}</div></div></li>`; }).join('');
   const rel = P.rel.map(k => `<li>${img(RELIQUIAS[k].icone)}<div><b style="color:${RARIDADES[RELIQUIAS[k].rar].cor}">${RELIQUIAS[k].nome}</b><span>${RELIQUIAS[k].desc}</span></div></li>`).join('');

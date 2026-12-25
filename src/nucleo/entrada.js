@@ -9,7 +9,7 @@ addEventListener('keydown', e => {
 });
 // setas andam entre os botões do menu, números escolhem cartas e Esc volta
 function navegarMenu(k, e) {
-  if (opts[k - 1] && !e.repeat) { opts[k - 1].f(); return; } if (k == ' ' && !box.contains(document.activeElement)) { e.preventDefault(); return; } if (!k.startsWith('arrow')) return; e.preventDefault();
+  if (opts[k - 1] && !e.repeat) { opts[k - 1].f(); return; } if (k == 'enter' && !e.repeat && ov.className == 'saidas' && !box.contains(document.activeElement)) { opts[0].f(); return; } if (k == ' ' && !box.contains(document.activeElement)) { e.preventDefault(); return; } if (!k.startsWith('arrow')) return; e.preventDefault();
   const l = [...box.querySelectorAll('button:not(:disabled)')], i = l.indexOf(document.activeElement); if (!l.length) return; if (i < 0) { l[0].focus(); return; }
   const a = l[i].getBoundingClientRect(), cx = a.left + a.width / 2, cy = a.top + a.height / 2, [dx, dy] = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k]; let melhor = null, nota = 1e9;
   for (const b of l) { if (b == l[i]) continue; const r = b.getBoundingClientRect(), x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy, frente = x * dx + y * dy, lado = Math.abs(x * dy) + Math.abs(y * dx); if (frente > 6 && frente + lado * 2 < nota) { nota = frente + lado * 2; melhor = b; } } if (melhor) { melhor.focus(); melhor.scrollIntoView({ block: 'nearest' }); }

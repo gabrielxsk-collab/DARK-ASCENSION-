@@ -46,7 +46,7 @@ function chefeMorreu(o) {
     if (magiasNovas().length) abrirMenu(menuNovaMagia);
     if (TORRE.n % CONFIG.andares == 0) abrirMenu(menuVitoria); else abrirSaidas(); });
 }
-function abrirSaidas() { const escada = TORRE.n % 4 == 3, cx = lim(P.x, -S + 230, S - 230), cy = P.y - 170 > -S + 190 ? P.y - 170 : P.y + 170; saidas = TORRE.atual.saidas = [false, true].map((dif, i) => ({ x: cx + (i ? 130 : -130), y: cy, dif, escada })); arm = TORRE.atual.arm = arm.filter(a => !saidas.some(p => dist(p, a) < a.r + 60)); props = TORRE.atual.props = props.filter(q => !saidas.some(p => dist(p, q) < 110)); montarNavegacao(); salaVersao++; }
+function abrirSaidas() { const escada = TORRE.n % 4 == 3, cx = lim(P.x, -S + 230, S - 230), cy = P.y - 170 > -S + 190 ? P.y - 170 : P.y + 170; saidas = TORRE.atual.saidas = [false, true].map((dif, i) => ({ x: cx + (i ? 130 : -130), y: cy, dif, escada })); arm = TORRE.atual.arm = arm.filter(a => !saidas.some(p => dist(p, a) < a.r + 60)); props = TORRE.atual.props = props.filter(q => !saidas.some(p => dist(p, q) < 110)); montarNavegacao(); salaVersao++; abrirMenu(menuSaidas); }
 // --- perigos do cenário e clima ---
 const fase = a => (t + a.f) % 4, ativa = a => fase(a) >= 3, avisoArm = a => fase(a) >= 2 && !ativa(a);
 function passoPerigos(dt, x0, y0) {
