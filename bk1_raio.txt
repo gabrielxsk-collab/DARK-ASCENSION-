@@ -1,0 +1,7 @@
+CON THREE.WebGLRenderer: Error creating WebGL context.
+raio mortes nos andares: 4,3,4 fim 3/6
+ andar 1 abates/run 403 morte após 1º dano 0.46 vivo 6.5 juntos 15.3 pico 35 tempo 340 lv 5 dano 100 chefe 20
+ andar 2 abates/run 808 morte após 1º dano 0.97 vivo 4.9 juntos 24.4 pico 61 tempo 347 lv 9 dano 137 chefe 17
+ andar 3 abates/run 1326 morte após 1º dano 1.32 vivo 4.7 juntos 38.0 pico 89 tempo 308 lv 13 dano 190 chefe 15
+ andar 4 abates/run 1378 morte após 1º dano 1.52 vivo 4.3 juntos 48.0 pico 118 tempo 285 lv 18 dano 287 chefe 17
+ andar 5 abates/run 1516 morte após 1º dano 1.90 vivo 4.7 juntos 56.3 pico 151 tempo 442 lv 25 dano 1160 chefe 28

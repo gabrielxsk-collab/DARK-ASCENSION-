@@ -32,7 +32,7 @@ const CONFIG = {
   },
   // golpes dos inimigos e dos chefes: multiplicadores gerais (1 = como está em dados/golpes.js) e regras de justiça
   golpes: {
-    dano: 1, recarga: 1, preparo: 1, alcance: 1, area: 1, veloc: 1, duracao: 1, projeteis: 1, efeitos: 1,
+    dano: .9, recarga: 1.1, preparo: 1, alcance: 1, area: 1, veloc: 1, duracao: 1, projeteis: 1, efeitos: 1,
     juntos: { base: 4, andar: .8, max: 12 }, familia: .5, ritmo: .16,   // quantos preparam golpes ao mesmo tempo, quanto disso cabe a uma mesma família, e a pausa entre um começo e outro
     pensar: [.18, .4],                                           // de quanto em quanto tempo cada inimigo decide
     avisoMin: .55,                                               // nenhum golpe com dano avisa por menos tempo que isto
@@ -43,7 +43,7 @@ const CONFIG = {
     controle: { comum: { fator: 1, max: 1.6, cansa: .35, volta: .45, imune: 0 }, elite: { fator: .7, max: .9, cansa: .9, volta: .22, imune: 2 }, chefe: { fator: .4, max: .3, cansa: 2.2, volta: .1, imune: 6 } },
     heroi: { preso: .85, folga: 2.6, lento: 2 },                 // tempo máximo preso, folga até poder ser preso de novo, tempo máximo lento
   },
-  inicio: { golpes: [.5, .7, .85], vida: [.58, .77, .9], quantos: [.6, .72, .82, .88, .95], dano: [.42, .5, .6, .7, .85], chefe: [.45, .72, .95] },   // alívio dos primeiros andares, quando ainda há poucas magias
+  inicio: { golpes: [.4, .55, .7, .8, .9], vida: [.58, .77, .9], quantos: [.6, .72, .82, .88, .95], dano: [.42, .5, .6, .7, .85], chefe: [.45, .72, .95] },   // alívio dos primeiros andares, quando ainda há poucas magias
   novaMagia: { nivel: 4, peso: 1.6, foco: .15 },              // cartas de magia nova; foco: dano ganho ao recusar
   // hordas: quantas ondas, de que tamanho, e quantos inimigos ficam vivos ao mesmo tempo
   horda: {

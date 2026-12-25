@@ -55,7 +55,7 @@ if(tp<22.5){if(abs(G)>p2)discard;if(p2<3.1)bo=min(bo,(p2-abs(G))*D);a=.16+.22*st
 else{if(D<p2*s)discard;if(p2>0.)bo=min(bo,D-p2*s);a=.17+.16*step(.5,fract(G*1.90986+T*.35))*step(s*.7,D);}}
 a+=step(fi,p1)*.28;k=mix(c.rgb,vec3(1.,.2,.18),.4);if(bo<4.5){a=.95;k=mix(vec3(1.,.34,.28),vec3(1.),step(.78,p1)*step(.5,fract(T*8.)));}}
 else if(tp<24.5){ // corte em meia-lua: p1 dissolve, p2 abertura
-float G=abs(g)/max(.01,p2),v=1.-abs(d-.8+G*G*.12)/(.2*(1.-G*G)+.001)-p1*1.2+(vn(q*7.+s)-.5)*.5;if(G>1.||v<.05)discard;k=mix(c.rgb*.7,vec3(1.),step(.62,v));a=v<.25?.55:1.;}
+float G=abs(g)/max(.01,p2),v=1.-abs(d-.8+G*G*.12)/(.3*(1.-G*G)+.001)-p1+(vn(q*7.+s)-.5)*.5;if(G>1.||v<.05)discard;k=mix(c.rgb*.7,vec3(1.),step(.62,v));a=v<.25?.55:1.;}
 else{ // poço de gravidade: p1 some, p2 sentido
 float D=d+.02,G=g+p2*(1.2/D+T*1.5);if(d>1.)discard;float te=step(.72,fract(G*.95493))+step(.8,fract(log(D)*2.2+p2*T*.9));k=mix(c.rgb*.5,c.rgb*1.3,min(1.,te));k=mix(k,vec3(.01,0.,.03),smoothstep(.34,.2,D));if(abs(D-.35)<.03)k=vec3(1.);a=(D<.33?.95:min(1.,te)*.7+.18)*(1.-smoothstep(.75,1.,D))*(1.-p1);}
 a*=c.a;if(e.y>.5)a*=mix(.015,1.,sobreHeroi(sp.xy/sp.z));gl_FragColor=vec4(k*a,a*(1.-e.x));}` });

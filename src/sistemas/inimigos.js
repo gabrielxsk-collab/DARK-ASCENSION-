@@ -66,7 +66,7 @@ function morreu(o) {
   if (o.st.fogo > 0 && grau('fogo', 'detonacao') >= 3) agendar(.08, () => explosao(o.x, o.y, 1));
   if (o.cong > 0 && grau('gelo', 'cristalizacao') >= 4) agendar(.05, () => cristais(o));
   if (o.nv > 0) { const c = grau('veneno', 'contagio'), n = o.nv; if (c >= 2) zona('nuvem', o.x, o.y, 46 * raioArea(), 2.5 * duracao()); if (c >= 4) for (const q of vizinhos(o, 140)) { envenenar(q, n, true); fx.push({ x: o.x, y: o.y, x2: q.x, y2: q.y, c: '#7dff3a', t: .25, fio: 1 }); } }
-  if (o.faz.includes('explode')) { const c = o.visual.includes('Lava') ? '#ff7a1f' : '#7dff3a'; marca(o.x, o.y, 68, .8, o.dm * 1.1, m => anel(m.x, m.y, m.r, c)); }
+  golpeDeMorte(o); if (o.faz.includes('explode')) { const c = o.visual.includes('Lava') ? '#ff7a1f' : '#7dff3a'; marca(o.x, o.y, 68, .8, o.dm * 1.1, m => anel(m.x, m.y, m.r, c)); }
   if (o.faz.includes('divide')) for (const l of [-1, 1]) criarInimigo(BIOMAS[TORRE.b].inimigos.find(q => q[0] == 'slimeP') || ['slimeP', 1], o.x + l * 16, o.y, { filho: true, surge: .25 });
   if (!o.filho) { soltarItem('xp', o.x, o.y, o.xp); if (Math.random() < CONFIG.ouro.chance / (1 + (TORRE.n - 1) * CONFIG.ouro.menos) || o.elite) soltarItem('ouro', o.x, o.y, o.elite ? CONFIG.ouro.elite : 1 + Math.floor(Math.random() * 3)); if (Math.random() < CONFIG.itens.cura) soltarItem('vida', o.x, o.y, .12); }
   if (o.boss) { chefeMorreu(o); impactar(.5); } else if (o.elite) { P.elites = (P.elites || 0) + 1; impactar(.3); }

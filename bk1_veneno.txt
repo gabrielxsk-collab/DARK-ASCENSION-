@@ -1,0 +1,7 @@
+CON THREE.WebGLRenderer: Error creating WebGL context.
+veneno mortes nos andares: 5,2,3 fim 3/6
+ andar 1 abates/run 414 morte após 1º dano 0.60 vivo 5.8 juntos 15.3 pico 35 tempo 326 lv 5 dano 77 chefe 20
+ andar 2 abates/run 782 morte após 1º dano 0.78 vivo 4.2 juntos 22.8 pico 60 tempo 326 lv 9 dano 123 chefe 14
+ andar 3 abates/run 1164 morte após 1º dano 1.44 vivo 4.1 juntos 32.7 pico 89 tempo 347 lv 13 dano 144 chefe 15
+ andar 4 abates/run 1454 morte após 1º dano 1.91 vivo 4.6 juntos 47.8 pico 118 tempo 387 lv 19 dano 295 chefe 29
+ andar 5 abates/run 1790 morte após 1º dano 1.92 vivo 4.4 juntos 57.1 pico 151 tempo 364 lv 24 dano 488 chefe 15

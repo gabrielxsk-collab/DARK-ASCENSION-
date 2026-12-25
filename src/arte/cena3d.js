@@ -49,7 +49,7 @@ function desenharInimigos(now, dtA) {
     if (comum && !naTela(o.x, o.y, 40)) continue;
     if (!a) { a = comum ? tropa.boneco(o.visual) : rig.montar(montado ? 'montaria' : o.visual, true); if (montado) { a.dono = rig.montar(o.visual, true); a.dono.position.y = 18; a.add(a.dono); } a.forma = forma; a.atraso = 9; a.vez = Math.random() * 12 | 0; actors.set(o, a); if (!comum) sc.add(a); a.rotation.y = Math.atan2(P.x - o.x, P.y - o.y); } vistos++;
     a.esc = o.r / a.modelo.r0 * (montado ? .72 : o.boss || o.clone ? .85 : 1); const nasce = o.surge > 0 ? Math.max(.02, 1 - o.surge / .6) : 1, alto = a.modelo.alt * a.modelo.u * a.esc; if (o.surge > 0) { circulo(o.x, o.y, o.r * 1.5, o.boss ? '#ff3b5c' : '#b45cff', .8, now * 2); }
-    const pega = posturaDe(o), giro = o.cong > 0 ? a.rotation.y : o.gesto && o.ia && o.ia.ang != null ? Math.PI / 2 - o.ia.ang + pega.giro : o.mira != null || o.dash > 0 ? Math.PI / 2 - (o.mira ?? o.ang) : Math.atan2(P.x - o.x, P.y - o.y), tam = a.esc * nasce * (o.fl > 0 ? 1.1 : 1) * (1 - Math.min(1, o.sumido || 0)), alvejado = o.tipo == 'esqueleto' || o.tipo == 'mago' && !o.boss;
+    const pega = posturaDe(o), giro = o.cong > 0 ? a.rotation.y : o.gesto && o.ia && o.ia.ang != null ? Math.PI / 2 - o.ia.ang + pega.giro + (o.ia.giroX || 0) : o.mira != null || o.dash > 0 ? Math.PI / 2 - (o.mira ?? o.ang) : Math.atan2(P.x - o.x, P.y - o.y), tam = a.esc * nasce * (o.fl > 0 ? 1.1 : 1) * (1 - Math.min(1, o.sumido || 0)), alvejado = o.tipo == 'esqueleto' || o.tipo == 'mago' && !o.boss;
     if (comum) {
       if (modoLeve()) lote.chao(10, o.x, 1.2, o.y, o.r * 1.72 * nasce, '#000000', .75); a.atraso += dtA; a.rotation.y = giro;
       if (!(o.cong > 0) && ((quadroN + a.vez) % ritmo == 0 || a.atraso > 1) || !a.lido) { rig.animarInimigo(a, o, now, Math.min(.12, a.atraso), alvejado); tropa.lerPose(a); a.atraso = 0; a.lido = true; }
@@ -91,7 +91,7 @@ function desenharPerigos(now) {
     if (viva && tipo != 'runa') for (let i = 0; i < 9; i++) { const q = i * .785, d = i ? r * .62 : 0; m(tmp, 'cone', tipo == 'raiz' ? '#6a4a2a' : '#cfcbe0', x + Math.cos(q) * d, 13, y + Math.sin(q) * d, 5, 26, 5); } if (tipo == 'runa') { circulo(x, y, r * .8, viva ? '#ff8ad8' : '#8a5ad8', viva ? 1 : .5, now); if (viva) brilho(x, 20, y, r * 3, '#c03bff'); } }
 }
 function desenharZonas(now, dt) {
-  for (const z of zonas) { if (zona3d(z, now, dt)) continue;
+  for (const z of zonas) { if (z.hostil ? zonaHostil3d(z, now, dt) : zona3d(z, now, dt)) continue;
     { const ruim = true; disco(z.x, 1, z.y, z.r, ruim ? '#8a9a1c' : '#4a8a24', .35); if (ruim) aro(z.x, z.y, z.r, '#ff5a4a'); for (let i = qtd(20 * dt); i > 0; i--) { const a = Math.random() * TAU, q = Math.sqrt(Math.random()) * z.r * .8; fumo.emitir(z.x + Math.cos(a) * q, sorteio(6, 16), z.y + Math.sin(a) * q, sorteio(-8, 8), sorteio(4, 12), sorteio(-8, 8), 1, sorteio(20, 32), rnd(ruim ? ['#7a8a1c', '#5a6a14'] : ['#3c7a24', '#5aa02c']), .8, 0, .42); } } }
 }
 // números e nomes de sinergia: cada texto é desenhado uma vez e reaproveitado
