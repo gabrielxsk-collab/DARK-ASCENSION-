@@ -8,7 +8,7 @@ return luz;}
 `;
 // Esqueletos de animação: cada parte em voxels vira uma malha com sombreamento nos cantos
 function criarRig(THREE){
-const proprio=(M,k)=>{M.est=new THREE.Vector4(0,0,0,0);M.onBeforeCompile=s=>{s.uniforms.uEst={value:M.est};s.uniforms.uT=matCristal.uniforms.T;s.vertexShader='varying vec3 vVox;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvVox=position-normal*.5;');s.fragmentShader='varying vec3 vVox;uniform vec4 uEst;uniform float uT;\n'+CORPO+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec3 luzE=pintarCorpo(diffuseColor.rgb,uEst,vVox,uT);').replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*${k}+luzE;`)};M.customProgramCacheKey=()=>'vox'+k;return M};
+const proprio=(M,k)=>{M.est=new THREE.Vector4(0,0,0,0);M.claro={value:0};M.onBeforeCompile=s=>{s.uniforms.uEst={value:M.est};s.uniforms.uClaro=M.claro;s.uniforms.uT=matCristal.uniforms.T;s.vertexShader='varying vec3 vVox;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvVox=position-normal*.5;');s.fragmentShader='varying vec3 vVox;uniform vec4 uEst;uniform float uT,uClaro;\n'+CORPO+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec3 luzE=pintarCorpo(diffuseColor.rgb,uEst,vVox,uT);').replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*${k}+luzE+vec3(uClaro);`)};M.customProgramCacheKey=()=>'vox'+k;return M};
 const novos=()=>({'':proprio(new THREE.MeshLambertMaterial({vertexColors:true}),'.34'),'~':proprio(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.86}),'.5'),'*':new THREE.MeshBasicMaterial({vertexColors:true})});
 const comuns=novos(),branco=new THREE.MeshBasicMaterial({color:'#ffffff'}),K=new THREE.Color();
 const FACES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(n=>{const i=n.findIndex(Boolean),u=[0,0,0],v=[0,0,0];u[(i+1)%3]=1;v[(i+2)%3]=1;return{n,u:n[i]>0?u:v,v:n[i]>0?v:u}});
@@ -27,6 +27,7 @@ if(!soJuntas)for(const[t,geo]of Object.entries(malhas(p))){const o=new THREE.Mes
 (pai?g.j[p.pai]:eixo).add(q);g.j[p.n]=q}
 if(g.j.olhosX)g.j.olhosX.visible=false;return g}
 const piscarBranco=(g,sim)=>{if(g.claro!==sim){g.claro=sim;for(const o of g.pecas)o.material=sim?branco:o.normal}};
+const clarear=(g,v)=>{for(const q of [g,g.dono])if(q)for(const k in q.mats)if(q.mats[k].claro)q.mats[k].claro.value=v};   // chefe atingido: clareia sem apagar as cores
 // aproxima cada junta da pose pedida, para uma animação passar à outra sem salto
 function posar(g,pose,dt,vel=16){const k=1-Math.exp(-dt*vel);for(const n in g.j){const r=g.j[n].rotation,a=pose[n]||[0,0,0];r.set(r.x+((a[0]||0)-r.x)*k,r.y+((a[1]||0)-r.y)*k,r.z+((a[2]||0)-r.z)*k)}
 const e=g.eixo;e.position.y+=((pose.alt||0)-e.position.y)*k;e.rotation.x+=((pose.cai||0)-e.rotation.x)*k}
@@ -59,7 +60,13 @@ if(t_=='esqueleto'){if(j.arma&&g.modelo.partes.some(q=>q.n=='arma'&&q.pai=='bE')
 if(t_=='golem'){p.bD=[-c*.45-bate*1.6,0,-.06];p.bE=[c*.45-bate*1.6,0,.06];p.corpo=[.1,c*.08,c*.05]}
 if(t_=='ogro'){p.bD=[-.55+c*.25-bate*1.6,0,-.28];p.arma=[-.75+bate*.9];p.bE=[c*.45,0,.14];p.corpo=[.16-bate*.1,c*.1,c*.05]}
 if(t_=='mago'){p.pD=p.pE=[0];p.alt=1+S_(now*2.5+f)*1;p.bD=bate>.05?[-1.3*bate-.3,0,-.2]:[-.35,0,-.12];p.arma=bate>.05?[.3+bate*.7]:[.35,0,.1];p.bE=bate>.05?[-1.4*bate,0,.3]:[S_(now*2+f)*.1,0,.15];p.corpo=[.05+c*.02]}
-if(q_&&GESTOS[q_.n])GESTOS[q_.n](p,q_,now,f);posar(g,p,dt,q_?q_.f==1?30:18:14)}
+if(q_&&GESTOS[q_.n])GESTOS[q_.n](p,q_,now,f);else if(!o.boss&&o.st)SOFRE(p,o,now,f);posar(g,p,dt,q_?q_.f==1?30:18:14)}
+// o corpo mostra o que está sofrendo: no ar, eletrocutado, pegando fogo ou muito contaminado
+const SOFRE=(p,o,now,f)=>{const v=S_(now*22+f);
+if(o.ar>0){p.bD=[-2.3+v*.3,0,-.9];p.bE=[-2.3-v*.3,0,.9];p.pD=[v*.7];p.pE=[-v*.7];p.corpo=[-.35];p.cab=[-.3]}
+else if(o.stun>0&&o.st.raio>0){const z=S_(now*64+f);p.bD=[z*.4,0,-1.2];p.bE=[-z*.4,0,1.2];p.cab=[-.55,z*.35];p.corpo=[-.18,0,z*.14];p.pD=[z*.2,0,-.2];p.pE=[-z*.2,0,.2]}
+else if(o.agonia>t){p.bD=[-2.5+v*.6,0,-.5];p.bE=[-2.5-v*.6,0,.5];p.cab=[-.35,v*.4];p.corpo=[-.05,v*.3]}
+else if(o.nv>=4){const z=S_(now*1.8+f);p.corpo=[.38,0,z*.12];p.cab=[.3,0,z*.25];p.bD=[-.35+z*.1,0,-.05];p.bE=[-.35-z*.1,0,.05]}};
 // corpo inteiro em cada golpe. f: 0 prepara, 1 golpeia, 2 se recupera; k vai de 0 a 1 dentro de cada parte
 const GESTOS={
 pancada(p,q){if(!q.f){p.bD=[-2.9*L_(q.k*2),0,-.25];p.bE=[-2.9*L_(q.k*2),0,.25];p.corpo=[-.3*q.k];p.arma=[-.3];p.cab=[-.3];p.alt=2*q.k}else{const s=q.f==2?1-q.k:1;p.bD=[-.7*s,0,0];p.bE=[-.7*s,0,0];p.arma=[.9*s];p.corpo=[.6*s];p.cab=[-.3*s]}},
@@ -74,4 +81,4 @@ salto(p,q){if(!q.f){p.pD=[-.7*q.k];p.pE=[-.7*q.k];p.corpo=[.5*q.k];p.bD=[.8*q.k,
 puxar(p,q,now){if(!q.f){p.bD=[-1.6,0,-.1];p.bE=[-1.6,0,.1];p.corpo=[.15];p.arma=[1.4]}else{const s=q.f==2?1-q.k:1,v=S_(now*26)*.15*s;p.bD=[-.4+v,0,-.6*s];p.bE=[-.4+v,0,.6*s];p.corpo=[-.5*s];p.pD=[-.4*s];p.pE=[.3*s]}}
 };
 
-return{montar,animarHeroi,animarInimigo,piscarBranco}}
+return{montar,animarHeroi,animarInimigo,piscarBranco,clarear}}

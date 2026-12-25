@@ -53,7 +53,7 @@ function passoPerigos(dt, x0, y0) {
   const k = 1 + (TORRE.n - 1) * CONFIG.escala.dano, voando = P.pulo > 0, queima = v => { if (!(P.intang > 0) && !P.morto) { P.hp -= v * k * .6 * dt; P.dorSala = true; } }; P.silencio = 0; let atraso = 1, liso = false; P.salto -= dt;
   for (const a of arm) {
     if (a.tipo == 'balista') { if (en.length && (a.cd -= dt) <= 0) { a.cd = 3.2; hz.push({ x: a.x, y: a.y, vx: Math.cos(Math.atan2(P.y - a.y, P.x - a.x)) * 290, vy: Math.sin(Math.atan2(P.y - a.y, P.x - a.x)) * 290, life: 3, dm: 8 * k, tipo: 'esqueleto' }); } continue; }
-    if (voando || dist(a, P) > a.r) continue;
+    if (a.calma > 0) { a.calma -= dt; continue; } if (voando || dist(a, P) > a.r) continue;
     if (a.tipo == 'espinho' && ativa(a)) ferirHeroi(10 * k); if (a.tipo == 'runa' && ativa(a)) ferirHeroi(11 * k); if (a.tipo == 'raiz' && ativa(a)) P.preso = Math.max(P.preso, .1);
     if (a.tipo == 'lodo') atraso = .6; if (a.tipo == 'lava') queima(13); if (a.tipo == 'brasa') queima(8); if (a.tipo == 'esporo') queima(6); if (a.tipo == 'silencio') P.silencio = 1; if (a.tipo == 'escorrega') liso = true;
     if (a.tipo == 'fenda' && P.salto <= 0) { const o = rnd(arm.filter(o => o.tipo == 'fenda' && o != a)); if (o) { P.x = o.x; P.y = o.y; P.salto = 3; P.intang = .8; anel(o.x, o.y, 60, '#8a7dff'); return; } }

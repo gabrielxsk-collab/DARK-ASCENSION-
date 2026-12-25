@@ -42,6 +42,7 @@ const EFEITOS2D = {
   explosao_veneno: (c, f, k, q) => { pinta2.nuvem(c, f.x, f.y - f.r * .25, f.r * (.4 + .6 * chega(k, .4)), q * 3, f.s, TONS.veneno, 1 - some(k, .5)); pinta2.lascas(c, f.x, f.y, f.r * 1.1, k, 12, f.s, TONS.veneno, 4); },
   espinhos_veneno: (c, f, k) => { const u = chega(k, .12) * (1 - some(k, .7)); for (let i = 0; i < 5; i++) pinta2.espinho(c, f.x + (i - 2) * f.r * .4, f.y + (i % 2) * 4, f.r * .36, f.r * (2 - Math.abs(i - 2) * .5) * u, (i - 2) * .2, TONS.veneno); },
   respingo: (c, f, k) => pinta2.lascas(c, f.x, f.y, f.r, k, 9, f.s, TONS.veneno),
+  residuo: (c, f, k, q) => EFEITOS2D.jaula(c, f, k, q),
   combustao: (c, f, k, q) => { EFEITOS2D.explosao_veneno(c, f, k, q); EFEITOS2D.explosao_fogo(c, { ...f, r: f.r * .8 }, k, q); },
   vapor: (c, f, k, q) => pinta2.nuvem(c, f.x, f.y - k * 20, f.r * (.5 + k * .6), q * 2, f.s, TONS.vapor, .8 * (1 - k)),
   supercond: (c, f, k, q) => { EFEITOS2D.estilhaco(c, f, k, q); EFEITOS2D.jaula(c, f, k, q); }, plasma: (c, f, k, q) => EFEITOS2D.jaula(c, f, k, q), necrose: (c, f, k) => pinta2.lascas(c, f.x, f.y, f.r, k, 9, f.s, TONS.veneno),

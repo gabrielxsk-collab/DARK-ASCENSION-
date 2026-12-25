@@ -28,6 +28,11 @@ const CONFIG = {
       'raio+veneno': { alvo: .3, dano: .75, alvos: 6, alcance: 190, intervalo: .06 },
       'fogo+raio': { alvo: .7 },
     },
+    // o que acontece quando uma magia toca uma área do chão; danos multiplicam o dano da magia, tempos em segundos
+    chao: { combustao: .9, conducao: .35, espera: 1.4, gelada: 3.5, chamas: 1.6, poda: 1.6, perigo: 5 },
+    arremesso: { min: 130, max: 330, peso: 950, espera: 2.2, queda: .12, fogo: 330, meteoro: 380, raio: 350, gelo: 320, veneno: 290 },   // força que joga os leves para o alto e quanto tempo até poder repetir
+    restos: { gelo: { raio: 62, alvos: 4, dano: .25, frio: .6 }, veneno: { raio: 66, alvos: 4, doses: 3, dano: .35 } },
+    ruptura: 1.4,                                                // raio em alvo totalmente congelado: quebra o gelo e fere mais
     golpe: { parada: .05, espera: .5, zoom: .028 },              // pausa curtíssima e aproximação da câmera nos golpes fortes
   },
   // golpes dos inimigos e dos chefes: multiplicadores gerais (1 = como está em dados/golpes.js) e regras de justiça

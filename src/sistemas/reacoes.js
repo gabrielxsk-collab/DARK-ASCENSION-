@@ -8,6 +8,7 @@ function recuar(o, dx, dy, forca_) {
 }
 // roda uma vez por passo para cada inimigo, antes das decisões dele
 function passoReacoes(o, dt) {
+  passoArremesso(o, dt);
   if (o.dor > 0) o.dor -= dt; if (o.cansado > 0) o.cansado = Math.max(0, o.cansado - dt * CONFIG.golpes.controle[o.boss ? 'chefe' : o.elite ? 'elite' : 'comum'].volta);
   if (o.kx || o.ky) { o.x += o.kx * dt; o.y += o.ky * dt; const k = Math.exp(-dt * CONFIG.combate.empurrao.atrito); o.kx *= k; o.ky *= k; if (Math.abs(o.kx) + Math.abs(o.ky) < 3) o.kx = o.ky = 0; }
   if (o.gelando > 0 && (o.gelando -= dt) <= 0) { o.gelando = 0; o.cong = o.tempoGelo; interromper(o, true); o.prep = 0; o.dash = 0; o.mira = null; o.kx = o.ky = 0; efeito('prisao', o.x, o.y, { r: o.r, t: o.cong + .1, a: o }); }

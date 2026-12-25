@@ -18,6 +18,7 @@
     "sistemas/reacoes",
     "sistemas/dano",
     "sistemas/magias",
+    "sistemas/ambiente",
     "sistemas/navegar",
     "sistemas/ataques",
     "sistemas/golpes",
